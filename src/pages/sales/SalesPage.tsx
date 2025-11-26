@@ -441,7 +441,10 @@ const SalesPage: React.FC = () => {
                       context === 'lojinha' 
                         ? 'bg-blue-500 hover:bg-blue-600 disabled:bg-blue-300' 
                         : 'bg-orange-500 hover:bg-orange-600 disabled:bg-orange-300'
-                    } text-white font-semibold rounded-lg disabled:cursor-not-allowed transition-colors`}
+                    } text-white font-semibold rounded-lg disabled:cursor-not-allowed transition-colors max-[413px]:!px-2
+                    max-[413px]:!py-2
+                    max-[413px]:!text-xs
+                    max-[413px]:!rounded-md`}
                   >
                     ← Anterior
                   </button>
@@ -460,7 +463,10 @@ const SalesPage: React.FC = () => {
                                 ? 'bg-blue-500 text-white'
                                 : 'bg-orange-500 text-white'
                               : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                          }`}
+                          } max-[413px]:!w-7
+                          max-[413px]:!h-9
+                          max-[413px]:!text-xs
+                          max-[413px]:!rounded`}
                         >
                           {page}
                         </button>
@@ -475,7 +481,10 @@ const SalesPage: React.FC = () => {
                       context === 'lojinha' 
                         ? 'bg-blue-500 hover:bg-blue-600 disabled:bg-blue-300' 
                         : 'bg-orange-500 hover:bg-orange-600 disabled:bg-orange-300'
-                    } text-white font-semibold rounded-lg disabled:cursor-not-allowed transition-colors`}
+                    } text-white font-semibold rounded-lg disabled:cursor-not-allowed transition-colors max-[413px]:!px-2
+                    max-[413px]:!py-2
+                    max-[413px]:!text-xs
+                    max-[413px]:!rounded-md`}
                   >
                     Próximo →
                   </button>
