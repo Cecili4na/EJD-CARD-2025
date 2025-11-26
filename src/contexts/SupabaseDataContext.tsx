@@ -429,7 +429,7 @@ export const SupabaseDataProvider: React.FC<SupabaseDataProviderProps> = ({ chil
     return response.data.saleId
   }
 
-  const getSales = async (category?: 'lojinha' | 'lanchonete' | 'sapatinho', limit: number = 100): Promise<Sale[]> => {
+  const getSales = async (category?: 'lojinha' | 'lanchonete' | 'sapatinho', limit: number = 500): Promise<Sale[]> => {
     if (category) {
       // Para sapatinho, usar tabelas diferentes COM JOINs (evita N+1)
       if (category === 'sapatinho') {
