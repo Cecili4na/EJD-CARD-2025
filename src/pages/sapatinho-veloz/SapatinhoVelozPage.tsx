@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { useAuth } from '../../contexts/AuthContext'
 import { useSupabaseData } from '../../contexts/SupabaseDataContext'
 import { useProducts } from '../../hooks/useProducts'
+import { useCardByUserId } from '../../hooks/useCards'
 import { SaleItem } from '../../types'
 import { Button, LoadingSpinner } from '../../components/shared'
 import { sapatinhoVelozApi } from '../../api/sapatinho-veloz.api'
@@ -26,6 +27,7 @@ const SapatinhoVelozPage: React.FC = () => {
   const { user } = useAuth()
   const { getBalance } = useSupabaseData()
   const { data: products = [], isLoading: isLoadingProducts, refetch: refetchProducts } = useProducts('sapatinho')
+  const { data: userCard, refetch: refetchUserCard } = useCardByUserId(user?.id || '', !!user?.id)
   const { showSuccess, showError } = useToastContext()
 
   const [senderTeam, setSenderTeam] = useState('')
@@ -36,6 +38,7 @@ const SapatinhoVelozPage: React.FC = () => {
   const [selectedProducts, setSelectedProducts] = useState<Record<string, number>>({})
   const [isProcessing, setIsProcessing] = useState(false)
   const [userBalance, setUserBalance] = useState<number>(0)
+  const currentBalance = userCard?.balance ?? userBalance
 
   // Forçar recarregamento dos produtos sempre que a página for montada
   useEffect(() => {
@@ -43,11 +46,16 @@ const SapatinhoVelozPage: React.FC = () => {
   }, [refetchProducts])
 
   useEffect(() => {
+    if (userCard) {
+      setUserBalance(userCard.balance || 0)
+      return
+    }
+
     if (user?.id) {
       const balance = getBalance(user.id)
       setUserBalance(balance)
     }
-  }, [user?.id, getBalance])
+  }, [user?.id, getBalance, userCard])
 
   const handleProductToggle = (productId: string) => {
     setSelectedProducts(prev => {
@@ -166,8 +174,8 @@ const SapatinhoVelozPage: React.FC = () => {
     }
 
     const total = getTotal()
-    if (userBalance < total) {
-      showError('Erro', `Saldo insuficiente. Você tem R$ ${userBalance.toFixed(2)}, mas precisa de R$ ${total.toFixed(2)}`)
+    if (currentBalance < total) {
+      showError('Erro', `Saldo insuficiente. Você tem R$ ${currentBalance.toFixed(2)}, mas precisa de R$ ${total.toFixed(2)}`)
       return
     }
 
@@ -208,8 +216,9 @@ const SapatinhoVelozPage: React.FC = () => {
       setSelectedProducts({})
 
       // Atualizar saldo e produtos
-      const newBalance = getBalance(user.id)
-      setUserBalance(newBalance)
+      const { data: refreshedCard } = await refetchUserCard()
+      const updatedBalance = refreshedCard?.balance ?? getBalance(user.id)
+      setUserBalance(updatedBalance)
       
       // Recarregar produtos para atualizar estoque
       refetchProducts()
@@ -235,10 +244,10 @@ const SapatinhoVelozPage: React.FC = () => {
             <li>Você pode optar por enviar uma mensagem anônima</li>
           </ul>
         </div>
-        {userBalance > 0 && (
+        {currentBalance > 0 && (
           <div className="bg-emerald-100 border-2 border-emerald-400 rounded-lg p-3 sm:p-4 mb-4 md:mb-5">
             <p className="text-base sm:text-lg font-bold text-emerald-900">
-              💳 Saldo disponível: R$ {userBalance.toFixed(2)}
+              💳 Saldo disponível: R$ {currentBalance.toFixed(2)}
             </p>
           </div>
         )}
@@ -424,9 +433,9 @@ const SapatinhoVelozPage: React.FC = () => {
                 R$ {getTotal().toFixed(2)}
               </span>
             </div>
-            {userBalance > 0 && (
+            {currentBalance > 0 && (
               <div className="text-sm sm:text-base text-gray-800 font-medium">
-                Saldo após compra: R$ {(userBalance - getTotal()).toFixed(2)}
+                Saldo após compra: R$ {(currentBalance - getTotal()).toFixed(2)}
               </div>
             )}
           </div>
@@ -436,7 +445,7 @@ const SapatinhoVelozPage: React.FC = () => {
         <div className="flex space-x-4 mt-6 sm:mt-8">
           <Button
             type="submit"
-            disabled={isProcessing || userBalance < getTotal() || Object.keys(selectedProducts).length === 0}
+            disabled={isProcessing || currentBalance < getTotal() || Object.keys(selectedProducts).length === 0}
             className="w-full sm:w-auto bg-emerald-500 hover:bg-emerald-600 text-white px-6 sm:px-10 py-3 sm:py-4 text-base sm:text-lg font-bold rounded-lg disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
           >
             {isProcessing ? '⏳ Processando...' : '✅ Finalizar Pedido'}
