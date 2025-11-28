@@ -318,7 +318,10 @@ const ListProductsPage = () => {
               <button
                 onClick={() => handlePageChange(currentPage - 1)}
                 disabled={currentPage === 1}
-                className="px-4 py-2 rounded-lg font-semibold shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-4 py-2 rounded-lg font-semibold shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed max-[413px]:!px-2
+                    max-[413px]:!py-2
+                    max-[413px]:!text-xs
+                    max-[413px]:!rounded-md"
                 style={{
                   backgroundColor: currentPage === 1 ? '#d1d5db' : '#eab308',
                   color: '#000000'
@@ -348,7 +351,11 @@ const ListProductsPage = () => {
                       currentPage === page 
                         ? 'bg-sky-200 hover:bg-sky-300 shadow-lg' 
                         : 'bg-white hover:bg-emerald-100 shadow'
-                    }`}
+                    }
+                    max-[413px]:!w-7
+                    max-[413px]:!h-9
+                    max-[413px]:!text-xs
+                    max-[413px]:!rounded`}
                     style={{ 
                       minWidth: '40px'
                     }}
@@ -361,7 +368,10 @@ const ListProductsPage = () => {
               <button
                 onClick={() => handlePageChange(currentPage + 1)}
                 disabled={currentPage === totalPages}
-                className="px-4 py-2 rounded-lg font-semibold shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-4 py-2 rounded-lg font-semibold shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed max-[413px]:!px-2
+                    max-[413px]:!py-2
+                    max-[413px]:!text-xs
+                    max-[413px]:!rounded-md"
                 style={{
                   backgroundColor: currentPage === totalPages ? '#d1d5db' : '#10b981',
                   color: '#000000'

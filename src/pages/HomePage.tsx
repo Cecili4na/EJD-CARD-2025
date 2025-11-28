@@ -482,31 +482,7 @@ const HomePage: React.FC = () => {
 
   return (
     <div className="min-h-screen w-full py-4 md:py-8 px-3 md:px-4 relative overflow-hidden" style={{ backgroundColor: 'transparent' }}>
-      {/* Imagem de fundo - Estrada Dourada e Cidade Esmeralda - Fixa e sempre visível */}
-      <div 
-        className="fixed inset-0"
-        style={{
-          backgroundImage: 'url(/background-emerald-city.png)',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          backgroundRepeat: 'no-repeat',
-          zIndex: 0,
-          pointerEvents: 'none',
-          width: '100vw',
-          height: '100vh',
-          minWidth: '100vw',
-          minHeight: '100vh',
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          transform: 'scale(1.1)'
-        }}
-      >
-        {/* Overlay sutil para melhorar legibilidade do conteúdo */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/5 via-transparent to-black/10 pointer-events-none"></div>
-      </div>
+     
 
       <div className="max-w-7xl mx-auto relative" style={{ zIndex: 10 }}>
 
