@@ -5,7 +5,6 @@ import { useAuth } from '../contexts/AuthContext'
 import { useData } from '../contexts/DataContext'
 import { useSupabaseData } from '../contexts/SupabaseDataContext'
 import { supabase, isSupabaseConfigured } from '../lib/supabase'
-import { api } from '../services/api'
 
 interface Card {
   id: string
@@ -220,72 +219,89 @@ const MyCardPage: React.FC = () => {
     try {
       const parsedAmount = parseFloat(amount)
       if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
-        setPixError('Informe um valor válido para gerar o PIX.')
+        setPixError('Informe um valor valido para gerar o PIX.')
         setIsLoading(false)
         return
       }
 
       const customerDocument = (cpfCnpj || '').replace(/\D/g, '')
       if (!(customerDocument.length === 11 || customerDocument.length === 14)) {
-        setPixError('Informe um CPF ou CNPJ válido (11 ou 14 dígitos).')
+        setPixError('Informe um CPF ou CNPJ valido (11 ou 14 digitos).')
         setIsLoading(false)
         return
       }
 
-      const customer = await api.createCustomer({
+      if (!card) {
+        setPixError('Nenhum cartao carregado para gerar o PIX.')
+        setIsLoading(false)
+        return
+      }
+
+      const payload = {
         name: card.name || 'Cliente EJD Card',
         email: user?.email || undefined,
         cpfCnpj: customerDocument,
         phone: card.phoneNumber,
-      })
-
-      const payment = await api.createPayment({
-        customerId: customer.id,
-        value: parsedAmount,
+        amount: parsedAmount,
         description: 'Abastecimento via PIX',
-        billingType: 'PIX',
-        idempotencyKey: `pix-topup:${customer.id}:${parsedAmount}`,
+        cardId: card.id,
+        userId: user?.id,
+      }
+
+      const functionsBase =
+        (import.meta as any).env?.VITE_SUPABASE_FUNCTIONS_URL ||
+        ((import.meta as any).env?.VITE_SUPABASE_URL ? `${(import.meta as any).env?.VITE_SUPABASE_URL}/functions/v1` : '/functions/v1')
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+      const anonKey = (import.meta as any).env?.VITE_SUPABASE_ANON_KEY
+      if (anonKey) headers['apikey'] = anonKey
+      if (isSupabaseConfigured()) {
+        const session = await supabase.auth.getSession()
+        const token = session.data.session?.access_token
+        if (token) headers['Authorization'] = `Bearer ${token}`
+      }
+
+      const controller = new AbortController()
+      // Aumentar timeout e tratar aborts silenciosos
+      const timeout = setTimeout(() => controller.abort(), 30000)
+      const res = await fetch(`${functionsBase}/asaas-pix`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(payload),
+        signal: controller.signal,
+      }).catch((err) => {
+        if (err?.name === 'AbortError') {
+          throw new Error('Tempo esgotado ao chamar a função do PIX')
+        }
+        throw new Error(err?.message || 'Falha de rede ao gerar PIX')
       })
+      clearTimeout(timeout)
+
+      const json = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        throw new Error(json?.error || 'Falha ao gerar PIX')
+      }
+      const response = json
 
       const pixCode =
-        payment?.charges?.pixCopyPasteKey ||
-        payment?.charges?.payload ||
-        payment?.raw?.pixCopyPasteKey ||
-        payment?.raw?.payload ||
+        response?.charges?.pixCopyPasteKey ||
+        response?.charges?.payload ||
+        response?.raw?.pixCopyPasteKey ||
+        response?.raw?.payload ||
         ''
       const qrCodeUrl =
-        payment?.charges?.pixQrCodeImage ||
-        payment?.charges?.encodedImage ||
-        payment?.raw?.pixQrCodeImage ||
-        payment?.raw?.encodedImage ||
-        payment?.raw?.qrCode ||
+        response?.charges?.pixQrCodeImage ||
+        response?.charges?.encodedImage ||
+        response?.raw?.pixQrCodeImage ||
+        response?.raw?.encodedImage ||
+        response?.raw?.qrCode ||
         ''
 
       setPixPayment({
-        paymentId: payment.paymentId,
+        paymentId: response?.paymentId || '',
         pixCode,
         qrCodeUrl,
       })
       setShowPixInfo(true)
-
-      if (supabaseData && isSupabaseConfigured()) {
-        try {
-          await supabase
-            .from('pix_payments')
-            .insert({
-              card_id: card.id,
-              amount: parsedAmount,
-              pix_code: pixCode,
-              qr_code_url: qrCodeUrl,
-              status: payment.status || 'pending',
-              payment_method: 'asaas',
-              external_id: payment.paymentId,
-              webhook_data: payment.raw || null,
-            })
-        } catch (err) {
-          console.warn('Supabase insert pix_payments falhou (ignorado para UI):', err)
-        }
-      }
 
     } catch (error: any) {
       console.error('Erro ao gerar PIX:', error)
@@ -294,11 +310,9 @@ const MyCardPage: React.FC = () => {
       setIsLoading(false)
     }
   }
-
   const handlePixPayment = async () => {
     if (!card || !amount) return
 
-    // Mostrar aviso de taxa antes de prosseguir
     if (!showFeeModal) {
       setShowFeeModal(true)
       return
@@ -306,8 +320,8 @@ const MyCardPage: React.FC = () => {
 
     await processPixPayment()
   }
-
   const handleConfirmPayment = async () => {
+
     if (!pixPayment || !card) return
 
     try {
@@ -476,6 +490,9 @@ const MyCardPage: React.FC = () => {
             💰 Abastecer via PIX
           </h3>
           
+          <p className="text-sm text-amber-700 text-center mb-4">
+            Pagamentos PIX sao gerados via Edge Function da Supabase. Copie o codigo/QR e confirme apos pagar.
+          </p>
           <div className="space-y-4">
             <div>
               <label htmlFor="amount" className="block text-sm font-semibold text-black mb-2">
@@ -753,3 +770,5 @@ const MyCardPage: React.FC = () => {
 }
 
 export default MyCardPage
+
+

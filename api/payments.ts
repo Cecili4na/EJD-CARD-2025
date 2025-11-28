@@ -7,6 +7,18 @@ function parseBillingType(value?: string): BillingType | null {
   return upper === 'PIX' || upper === 'BOLETO' || upper === 'CREDIT_CARD' ? (upper as BillingType) : null
 }
 
+function ensurePixInternalToken(req: VercelRequest) {
+  const expected = process.env.PIX_INTERNAL_TOKEN
+  if (!expected) return
+  const header = req.headers['x-pix-internal-token'] || req.headers['x-internal-token']
+  const provided = Array.isArray(header) ? header[0] : header
+  if (!provided || provided !== expected) {
+    const err: any = new Error('PIX protegido: token ausente ou invalido')
+    err.statusCode = 403
+    throw err
+  }
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader('Access-Control-Allow-Origin', process.env.CORS_ORIGIN || 'http://localhost:5173')
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS')
@@ -28,6 +40,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const type = parseBillingType(billingType)
     if (!customerId || !type || !value) {
       return res.status(400).json({ error: 'customerId, billingType e value são obrigatórios' })
+    }
+
+    if (type === 'PIX') {
+      ensurePixInternalToken(req)
     }
 
     const idempotencyKey = `pay:${customerId}:${type}:${value}:${description || 'no-desc'}`
@@ -105,6 +121,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     })
   } catch (error: any) {
     console.error('payments error', { message: error?.message })
-    return res.status(500).json({ error: error?.message || 'Erro ao criar pagamento' })
+    const status = error?.statusCode === 403 ? 403 : 500
+    return res.status(status).json({ error: error?.message || 'Erro ao criar pagamento' })
   }
 }
+
+

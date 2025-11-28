@@ -37,6 +37,47 @@ export function CheckoutForm() {
     setSuccess(null)
 
     try {
+      if (billingType === 'PIX') {
+        const payload = {
+          name,
+          email,
+          cpfCnpj,
+          phone,
+          amount,
+          description: 'Pagamento EJD Card',
+        }
+
+        const functionsBase =
+          (import.meta as any).env?.VITE_SUPABASE_FUNCTIONS_URL ||
+          ((import.meta as any).env?.VITE_SUPABASE_URL ? `${(import.meta as any).env?.VITE_SUPABASE_URL}/functions/v1` : '/functions/v1')
+        const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+        const anonKey = (import.meta as any).env?.VITE_SUPABASE_ANON_KEY
+        if (anonKey) headers['apikey'] = anonKey
+
+        const controller = new AbortController()
+        const timeout = setTimeout(() => controller.abort(), 30000)
+        const res = await fetch(`${functionsBase}/asaas-pix`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(payload),
+          signal: controller.signal,
+        }).catch((err) => {
+          if (err?.name === 'AbortError') {
+            throw new Error('Tempo esgotado ao chamar a função do PIX')
+          }
+          throw new Error(err?.message || 'Falha de rede ao gerar PIX')
+        })
+        clearTimeout(timeout)
+
+        const json = await res.json().catch(() => ({}))
+        if (!res.ok) {
+          throw new Error(json?.error || 'Erro ao gerar PIX')
+        }
+
+        setSuccess(json)
+        return
+      }
+
       const customer = await api.createCustomer({ name, email, cpfCnpj, phone })
       const payment = await api.createPayment({
         customerId: customer.id,
