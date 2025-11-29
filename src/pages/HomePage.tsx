@@ -408,6 +408,15 @@ const HomePage: React.FC = () => {
             gradient: 'border-compass-300'
           },
           {
+            icon: '💳',
+            title: 'Cartões em Débito',
+            description: 'Ver cartões com saldo negativo',
+            path: '/admin-debitos',
+            canAccess: canViewAdmin,
+            color: 'from-red-100 to-red-200',
+            gradient: 'border-red-300'
+          },
+          {
             icon: '📡',
             title: 'Acompanhar',
             description: 'Pulso do sistema em tempo real',
