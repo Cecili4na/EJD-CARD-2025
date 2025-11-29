@@ -20,6 +20,7 @@ import {
   Box,
   Typography,
   Skeleton,
+  SelectChangeEvent,
 } from '@mui/material'
 import { usePermissions } from '../../hooks/usePermissions'
 import { useAuth } from '../../contexts/AuthContext'
@@ -194,7 +195,7 @@ const UserManagement: React.FC = () => {
           size="small"
           placeholder="Buscar por nome ou email..."
           value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
           sx={{ minWidth: 250, flex: 1 }}
           InputProps={{
             startAdornment: (
@@ -208,7 +209,7 @@ const UserManagement: React.FC = () => {
           <Select
             value={roleFilter}
             label="Filtrar Role"
-            onChange={(e) => {
+            onChange={(e: SelectChangeEvent<string>) => {
               setRoleFilter(e.target.value)
               setPage(1)
             }}
@@ -296,7 +297,7 @@ const UserManagement: React.FC = () => {
                         <Select
                           size="small"
                           value={user.role}
-                          onChange={(e) => updateUserRole(user.id, e.target.value as UserRole)}
+                          onChange={(e: SelectChangeEvent<string>) => updateUserRole(user.id, e.target.value as UserRole)}
                           sx={{ 
                             minWidth: 140,
                             '& .MuiSelect-select': { 
@@ -335,7 +336,7 @@ const UserManagement: React.FC = () => {
           <Pagination 
             count={totalPages} 
             page={page} 
-            onChange={(_, newPage) => setPage(newPage)}
+            onChange={(_: React.ChangeEvent<unknown>, newPage: number) => setPage(newPage)}
             color="primary"
             showFirstButton
             showLastButton
