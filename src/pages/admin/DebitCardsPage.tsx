@@ -1,9 +1,8 @@
 import React, { useState, useMemo } from 'react'
-import { useAuth } from '../../contexts/AuthContext'
+import { useNavigate, Link } from '@tanstack/react-router'
 import { usePermissions } from '../../hooks/usePermissions'
 import { useCards } from '../../hooks/useCards'
 import { LoadingSpinner, BackButton } from '../../components/shared'
-import { Link } from '@tanstack/react-router'
 
 interface Card {
   id: string
@@ -16,7 +15,7 @@ interface Card {
 }
 
 const DebitCardsPage: React.FC = () => {
-  const { user } = useAuth()
+  const navigate = useNavigate()
   const { canManageUsers } = usePermissions()
   const { data: allCards, isLoading, error, refetch } = useCards()
   const [sortBy, setSortBy] = useState<'balance' | 'name' | 'number'>('balance')
@@ -90,7 +89,7 @@ const DebitCardsPage: React.FC = () => {
   if (isLoading) {
     return (
       <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-2xl border border-yellow-200 p-8 text-center">
-        <LoadingSpinner size="large" />
+        <LoadingSpinner size="lg" />
         <p className="mt-4 text-gray-600">Carregando cartões...</p>
       </div>
     )
@@ -118,7 +117,7 @@ const DebitCardsPage: React.FC = () => {
       <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-2xl border border-red-200 p-6">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-4">
-            <BackButton />
+            <BackButton onClick={() => navigate({ to: '/admin' })} />
             <div>
               <h1 className="text-2xl font-bold text-black flex items-center gap-2">
                 💳 Cartões em Débito
