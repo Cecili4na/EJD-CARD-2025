@@ -67,9 +67,12 @@ async function verifyWebhookSignature(rawBody: string, signature: string | null)
   return signature === expected
 }
 
-export default async function handler(req: Request): Promise<Response> {
+// Handler principal usando Deno.serve
+Deno.serve(async (req: Request): Promise<Response> => {
   // Webhook não precisa de CORS (é chamado pelo servidor do Asaas)
   const headers = { 'Content-Type': 'application/json' }
+
+  console.log('[asaas-webhook] Request:', req.method, req.url)
 
   if (req.method === 'OPTIONS') {
     return new Response('ok', { status: 200, headers })
@@ -83,10 +86,13 @@ export default async function handler(req: Request): Promise<Response> {
   }
 
   const rawBody = await req.text()
+  console.log('[asaas-webhook] Body recebido:', rawBody.substring(0, 200))
+  
   const signature = req.headers.get('asaas-signature') || req.headers.get('x-asaas-signature')
 
   const isValid = await verifyWebhookSignature(rawBody, signature)
   if (!isValid) {
+    console.log('[asaas-webhook] Assinatura inválida')
     return new Response(JSON.stringify({ error: 'Invalid signature' }), {
       status: 401,
       headers,
@@ -96,14 +102,10 @@ export default async function handler(req: Request): Promise<Response> {
   try {
     const payload: AsaasWebhookPayload = JSON.parse(rawBody || '{}')
     
-    console.log(JSON.stringify({
-      source: 'asaas-webhook',
-      event: payload?.event,
-      status: payload?.payment?.status,
-      paymentId: payload?.payment?.id,
-    }))
+    console.log('[asaas-webhook] Evento:', payload?.event, 'Status:', payload?.payment?.status, 'PaymentId:', payload?.payment?.id)
 
     if (!supabaseAdmin) {
+      console.log('[asaas-webhook] Supabase admin não configurado')
       return new Response(
         JSON.stringify({ ok: true, message: 'Webhook recebido. Supabase admin não configurado.' }),
         { status: 200, headers }
@@ -129,6 +131,7 @@ export default async function handler(req: Request): Promise<Response> {
       cancelled: 'cancelled',
     }
     const mappedStatus = statusMap[asaasStatus] || 'pending'
+    console.log('[asaas-webhook] Status mapeado:', asaasStatus, '->', mappedStatus)
 
     // Buscar pagamento existente pelo external_id (paymentId do Asaas)
     const { data: existing, error: fetchErr } = await supabaseAdmin
@@ -138,15 +141,18 @@ export default async function handler(req: Request): Promise<Response> {
       .maybeSingle()
 
     if (fetchErr) {
-      console.error('pix_payments fetch error', fetchErr.message)
+      console.error('[asaas-webhook] pix_payments fetch error:', fetchErr.message)
     }
 
     if (!existing) {
+      console.log('[asaas-webhook] Payment não encontrado em pix_payments:', paymentId)
       return new Response(
         JSON.stringify({ ok: true, message: 'payment não encontrado em pix_payments' }),
         { status: 200, headers }
       )
     }
+
+    console.log('[asaas-webhook] Payment encontrado:', existing.id, 'card_id:', existing.card_id, 'amount:', existing.amount)
 
     // Atualizar status do pagamento
     const { error: updateErr } = await supabaseAdmin
@@ -160,11 +166,15 @@ export default async function handler(req: Request): Promise<Response> {
       .eq('external_id', paymentId)
 
     if (updateErr) {
-      console.error('pix_payments update error', updateErr.message)
+      console.error('[asaas-webhook] pix_payments update error:', updateErr.message)
+    } else {
+      console.log('[asaas-webhook] pix_payments atualizado para status:', mappedStatus)
     }
 
     // Se confirmado, creditar saldo no cartão e registrar transação
     if (mappedStatus === 'confirmed') {
+      console.log('[asaas-webhook] Pagamento confirmado! Creditando saldo...')
+      
       // Buscar saldo atual do cartão
       const { data: cardRow, error: cardErr } = await supabaseAdmin
         .from('cards')
@@ -172,10 +182,16 @@ export default async function handler(req: Request): Promise<Response> {
         .eq('id', existing.card_id)
         .maybeSingle()
 
+      if (cardErr) {
+        console.error('[asaas-webhook] Erro ao buscar cartão:', cardErr.message)
+      }
+
       if (!cardErr && cardRow) {
         const currentBalance = Number(cardRow.balance || 0)
         const amountToAdd = Number(existing.amount || 0)
         const newBalance = currentBalance + amountToAdd
+
+        console.log('[asaas-webhook] Saldo atual:', currentBalance, '+ valor:', amountToAdd, '= novo saldo:', newBalance)
 
         // Atualizar saldo do cartão
         const { error: balanceErr } = await supabaseAdmin
@@ -187,9 +203,9 @@ export default async function handler(req: Request): Promise<Response> {
           .eq('id', existing.card_id)
 
         if (balanceErr) {
-          console.error('cards balance update error', balanceErr.message)
+          console.error('[asaas-webhook] cards balance update error:', balanceErr.message)
         } else {
-          console.log(`Saldo atualizado: cartão ${existing.card_id}, +${amountToAdd}, novo saldo: ${newBalance}`)
+          console.log('[asaas-webhook] Saldo atualizado com sucesso!')
         }
       }
 
@@ -205,17 +221,19 @@ export default async function handler(req: Request): Promise<Response> {
         })
 
       if (txErr) {
-        console.error('transactions insert error', txErr.message)
+        console.error('[asaas-webhook] transactions insert error:', txErr.message)
+      } else {
+        console.log('[asaas-webhook] Transação registrada com sucesso!')
       }
     }
 
     return new Response(JSON.stringify({ ok: true }), { status: 200, headers })
   } catch (error: any) {
-    console.error('asaas-webhook error', { message: error?.message })
+    console.error('[asaas-webhook] Erro:', error?.message)
     return new Response(
       JSON.stringify({ error: error?.message || 'Erro ao processar webhook' }),
       { status: 500, headers }
     )
   }
-}
+})
 
