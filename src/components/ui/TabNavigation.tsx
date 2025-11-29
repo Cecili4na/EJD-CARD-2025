@@ -134,8 +134,8 @@ const TabNavigation: React.FC<TabNavigationProps> = ({ activeTab, onTabChange })
               📊 Histórico Sapatinho
             </button>
           )}
-          {/* Sapatinho Veloz - visível apenas se tiver cartão associado */}
-          {hasAssociatedCard && (
+          {/* Sapatinho Veloz - visível apenas para serviço (e acima) com cartão associado */}
+          {canPlaceOrderSapatinho && hasAssociatedCard && (
             <button
               onClick={() => safeNavigate('/sapatinho-veloz')}
               className={`px-6 py-3 rounded-lg font-bold text-base transition-all duration-200 whitespace-nowrap flex-shrink-0 ${
