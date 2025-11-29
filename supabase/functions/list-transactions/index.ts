@@ -60,7 +60,7 @@ Deno.serve(async (req) => {
 
     // Parâmetros de paginação
     const limit = url.searchParams.get('limit')
-    const limitNum = limit ? parseInt(limit, 10) : 100 // Default 100
+    const limitNum = limit ? parseInt(limit, 10) : 1000 // Default 1000 para monitoramento
 
     let query = supabase
       .from('transactions')

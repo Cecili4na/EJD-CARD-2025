@@ -180,6 +180,12 @@ export const api = {
       query: { id },
     }),
 
+  searchCardsByName: (userName: string) =>
+    request<{ success: boolean; data: any[] }>('list-cards', {
+      method: 'GET',
+      query: { userName },
+    }),
+
   associateCard: (params: { cardNumber: string; cardCode: string }) =>
     request<{ success: boolean; data: any }>('update-balance', {
       method: 'POST',

@@ -1,6 +1,20 @@
 import React, { useEffect, useState, useRef, useMemo } from 'react'
 import { usePermissions } from '../../hooks/usePermissions'
 import { api } from '../../lib/api-client'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  TablePagination,
+  Paper,
+  Box,
+  Chip,
+  LinearProgress,
+  Typography,
+} from '@mui/material'
 
 interface Transaction {
   id: string
@@ -70,6 +84,8 @@ const MonitoringPage: React.FC = () => {
   const [lastUpdate, setLastUpdate] = useState<Date>(new Date())
   const [newTransactionIds, setNewTransactionIds] = useState<Set<string>>(new Set())
   const [countdown, setCountdown] = useState(5)
+  const [page, setPage] = useState(0)
+  const [rowsPerPage, setRowsPerPage] = useState(50)
   const previousIdsRef = useRef<Set<string>>(new Set())
   const intervalRef = useRef<number | null>(null)
   const countdownRef = useRef<number | null>(null)
@@ -162,6 +178,20 @@ const MonitoringPage: React.FC = () => {
       if (countdownRef.current) clearInterval(countdownRef.current)
     }
   }, [])
+
+  const handleChangePage = (_event: unknown, newPage: number) => {
+    setPage(newPage)
+  }
+
+  const handleChangeRowsPerPage = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setRowsPerPage(parseInt(event.target.value, 10))
+    setPage(0)
+  }
+
+  // Transações visíveis na página atual
+  const visibleTransactions = useMemo(() => {
+    return transactions.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+  }, [transactions, page, rowsPerPage])
 
   if (!canManageUsers) {
     return (
@@ -267,168 +297,235 @@ const MonitoringPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Transactions Table */}
-      <div className="bg-white/90 backdrop-blur-sm rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between">
-          <div>
-            <h2 className="text-lg font-semibold text-slate-800">Transações Recentes</h2>
-            <p className="text-sm text-slate-500">Atualiza automaticamente a cada 5 segundos</p>
-          </div>
-          {isFetching && !loading && (
-            <div className="flex items-center gap-2 text-cyan-600">
-              <div className="w-4 h-4 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin" />
-              <span className="text-sm">Sincronizando...</span>
-            </div>
-          )}
-        </div>
+      {/* Transactions Table with MUI */}
+      <Paper 
+        elevation={0}
+        sx={{ 
+          borderRadius: 4, 
+          overflow: 'hidden',
+          border: '1px solid',
+          borderColor: 'grey.200',
+          bgcolor: 'rgba(255,255,255,0.9)',
+          backdropFilter: 'blur(8px)'
+        }}
+      >
+        {/* Header */}
+        <Box sx={{ px: 3, py: 2, borderBottom: 1, borderColor: 'grey.200', bgcolor: 'grey.50' }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Box>
+              <Typography variant="h6" fontWeight={600} color="text.primary">
+                Transações Recentes
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                Atualiza automaticamente a cada 5 segundos
+              </Typography>
+            </Box>
+            {isFetching && !loading && (
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'info.main' }}>
+                <div className="w-4 h-4 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin" />
+                <Typography variant="body2">Sincronizando...</Typography>
+              </Box>
+            )}
+          </Box>
+        </Box>
+
+        {/* Loading state */}
+        {isFetching && <LinearProgress color="success" />}
 
         {loading ? (
-          <div className="flex items-center justify-center py-20">
-            <div className="flex flex-col items-center gap-4">
-              {/* Spinner com múltiplas camadas */}
-              <div className="relative">
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', py: 10 }}>
+            <Box sx={{ textAlign: 'center' }}>
+              <div className="relative mb-4 mx-auto" style={{ width: 64, height: 64 }}>
                 <div className="w-16 h-16 border-4 border-emerald-200 rounded-full" />
                 <div className="absolute inset-0 w-16 h-16 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin" />
-                <div className="absolute inset-2 w-12 h-12 border-4 border-cyan-300 border-b-transparent rounded-full animate-spin" style={{ animationDirection: 'reverse', animationDuration: '0.8s' }} />
               </div>
-              <span className="text-slate-500">Carregando transações...</span>
-              {/* Dots animados */}
-              <div className="flex gap-1">
+              <Typography color="text.secondary">Carregando transações...</Typography>
+              <div className="flex gap-1 justify-center mt-2">
                 <div className="w-2 h-2 bg-emerald-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
                 <div className="w-2 h-2 bg-emerald-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
                 <div className="w-2 h-2 bg-emerald-600 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
               </div>
-            </div>
-          </div>
+            </Box>
+          </Box>
         ) : error ? (
-          <div className="flex items-center justify-center py-20">
-            <div className="text-center">
-              <div className="text-4xl mb-2">⚠️</div>
-              <p className="text-red-600">{error}</p>
-            </div>
-          </div>
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', py: 10 }}>
+            <Box sx={{ textAlign: 'center' }}>
+              <Typography variant="h2" sx={{ mb: 1 }}>⚠️</Typography>
+              <Typography color="error">{error}</Typography>
+            </Box>
+          </Box>
         ) : transactions.length === 0 ? (
-          <div className="flex items-center justify-center py-20">
-            <div className="text-center">
-              <div className="text-4xl mb-2 animate-bounce">📭</div>
-              <p className="text-slate-500">Nenhuma transação encontrada</p>
-              <p className="text-slate-400 text-sm mt-1">Aguardando atividade...</p>
-            </div>
-          </div>
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', py: 10 }}>
+            <Box sx={{ textAlign: 'center' }}>
+              <Typography variant="h2" sx={{ mb: 1 }}>📭</Typography>
+              <Typography color="text.secondary">Nenhuma transação encontrada</Typography>
+              <Typography variant="body2" color="text.disabled" sx={{ mt: 0.5 }}>
+                Aguardando atividade...
+              </Typography>
+            </Box>
+          </Box>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="bg-slate-100/80">
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Tempo</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Tipo</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Cartão</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Usuário</th>
-                  <th className="px-4 py-3 text-right text-xs font-semibold text-slate-600 uppercase tracking-wider">Valor</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Descrição</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {transactions.map((t, index) => {
-                  const isNew = newTransactionIds.has(t.id)
-                  const amount = parseFloat(t.amount)
-                  const isCredit = t.type === 'credit'
+          <>
+            <TableContainer>
+              <Table size="small" stickyHeader>
+                <TableHead>
+                  <TableRow>
+                    <TableCell sx={{ fontWeight: 600, bgcolor: 'grey.100' }}>Tempo</TableCell>
+                    <TableCell sx={{ fontWeight: 600, bgcolor: 'grey.100' }}>Tipo</TableCell>
+                    <TableCell sx={{ fontWeight: 600, bgcolor: 'grey.100' }}>Cartão</TableCell>
+                    <TableCell sx={{ fontWeight: 600, bgcolor: 'grey.100' }}>Usuário</TableCell>
+                    <TableCell align="right" sx={{ fontWeight: 600, bgcolor: 'grey.100' }}>Valor</TableCell>
+                    <TableCell sx={{ fontWeight: 600, bgcolor: 'grey.100' }}>Descrição</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {visibleTransactions.map((t) => {
+                    const isNew = newTransactionIds.has(t.id)
+                    const amount = parseFloat(t.amount)
+                    const isCredit = t.type === 'credit'
 
-                  return (
-                    <tr 
-                      key={t.id} 
-                      className={`
-                        transition-all duration-500 hover:bg-slate-50
-                        ${isNew ? 'bg-emerald-50' : ''}
-                      `}
-                      style={{
-                        animation: isNew ? 'slideInFromTop 0.5s ease-out' : undefined,
-                        animationDelay: `${index * 50}ms`
-                      }}
-                    >
-                      <td className="px-4 py-3 whitespace-nowrap">
-                        <div className="flex items-center gap-2">
-                          {isNew && (
-                            <span className="relative flex h-3 w-3">
-                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                              <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500" />
-                            </span>
-                          )}
-                          <span className={`text-sm font-medium ${isNew ? 'text-emerald-700' : 'text-slate-700'}`}>
-                            {timeAgo(t.created_at)}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 whitespace-nowrap">
-                        <span className={`
-                          inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold transition-transform
-                          ${isCredit 
-                            ? 'bg-emerald-100 text-emerald-700' 
-                            : 'bg-rose-100 text-rose-700'
+                    return (
+                      <TableRow 
+                        key={t.id}
+                        hover
+                        sx={{
+                          bgcolor: isNew ? 'success.light' : 'inherit',
+                          transition: 'background-color 0.5s',
+                          '&:hover': {
+                            bgcolor: isNew ? 'success.light' : 'action.hover'
                           }
-                          ${isNew ? 'scale-110' : ''}
-                        `}>
-                          {isCredit ? '↑ Crédito' : '↓ Débito'}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 whitespace-nowrap">
-                        <span className="inline-flex items-center px-2 py-1 rounded bg-slate-100 text-slate-700 font-mono text-sm">
-                          #{t.card_number || '---'}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="text-sm text-slate-800 font-medium truncate max-w-[150px]" title={t.user_name || undefined}>
-                          {t.user_name || <span className="text-slate-400 italic">Sem nome</span>}
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 whitespace-nowrap text-right">
-                        <span className={`
-                          text-sm font-bold tabular-nums
-                          ${isCredit ? 'text-emerald-600' : 'text-rose-600'}
-                        `}>
-                          {isCredit ? '+' : ''}{formatCurrency(amount)}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="text-sm text-slate-600 truncate max-w-[200px]" title={t.description}>
-                          {t.description}
-                        </div>
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
+                        }}
+                      >
+                        <TableCell>
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                            {isNew && (
+                              <span className="relative flex h-2 w-2">
+                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                              </span>
+                            )}
+                            <Typography 
+                              variant="body2" 
+                              fontWeight={isNew ? 600 : 400}
+                              color={isNew ? 'success.dark' : 'text.primary'}
+                            >
+                              {timeAgo(t.created_at)}
+                            </Typography>
+                          </Box>
+                        </TableCell>
+                        <TableCell>
+                          <Chip
+                            size="small"
+                            label={isCredit ? '↑ Crédito' : '↓ Débito'}
+                            color={isCredit ? 'success' : 'error'}
+                            variant="outlined"
+                            sx={{ fontWeight: 600, fontSize: '0.7rem' }}
+                          />
+                        </TableCell>
+                        <TableCell>
+                          <Chip
+                            size="small"
+                            label={`#${t.card_number || '---'}`}
+                            variant="filled"
+                            sx={{ 
+                              bgcolor: 'grey.100', 
+                              fontFamily: 'monospace',
+                              fontSize: '0.75rem'
+                            }}
+                          />
+                        </TableCell>
+                        <TableCell>
+                          <Typography 
+                            variant="body2" 
+                            sx={{ 
+                              maxWidth: 150, 
+                              overflow: 'hidden', 
+                              textOverflow: 'ellipsis', 
+                              whiteSpace: 'nowrap' 
+                            }}
+                            title={t.user_name || undefined}
+                          >
+                            {t.user_name || <em style={{ color: '#9ca3af' }}>Sem nome</em>}
+                          </Typography>
+                        </TableCell>
+                        <TableCell align="right">
+                          <Typography 
+                            variant="body2" 
+                            fontWeight={700}
+                            color={isCredit ? 'success.main' : 'error.main'}
+                            sx={{ fontVariantNumeric: 'tabular-nums' }}
+                          >
+                            {isCredit ? '+' : ''}{formatCurrency(amount)}
+                          </Typography>
+                        </TableCell>
+                        <TableCell>
+                          <Typography 
+                            variant="body2" 
+                            color="text.secondary"
+                            sx={{ 
+                              maxWidth: 200, 
+                              overflow: 'hidden', 
+                              textOverflow: 'ellipsis', 
+                              whiteSpace: 'nowrap' 
+                            }}
+                            title={t.description}
+                          >
+                            {t.description}
+                          </Typography>
+                        </TableCell>
+                      </TableRow>
+                    )
+                  })}
+                </TableBody>
+              </Table>
+            </TableContainer>
+
+            {/* Pagination */}
+            <TablePagination
+              component="div"
+              count={transactions.length}
+              page={page}
+              onPageChange={handleChangePage}
+              rowsPerPage={rowsPerPage}
+              onRowsPerPageChange={handleChangeRowsPerPage}
+              rowsPerPageOptions={[25, 50, 100]}
+              labelRowsPerPage="Por página:"
+              labelDisplayedRows={({ from, to, count }) => `${from}-${to} de ${count}`}
+              sx={{
+                borderTop: 1,
+                borderColor: 'grey.200',
+                '.MuiTablePagination-selectLabel, .MuiTablePagination-displayedRows': {
+                  fontSize: '0.875rem'
+                }
+              }}
+            />
+          </>
         )}
 
         {/* Footer com status */}
         {!loading && !error && transactions.length > 0 && (
-          <div className="px-6 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-sm text-slate-500">
-            <div className="flex items-center gap-2">
+          <Box 
+            sx={{ 
+              px: 3, 
+              py: 1.5, 
+              bgcolor: 'grey.50', 
+              borderTop: 1, 
+              borderColor: 'grey.200',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between'
+            }}
+          >
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
               <Heartbeat isActive={true} />
-              <span>Sistema ativo</span>
-            </div>
-            <div>
-              Exibindo {transactions.length} transações
-            </div>
-          </div>
+              <Typography variant="body2" color="text.secondary">Sistema ativo</Typography>
+            </Box>
+            <Typography variant="body2" color="text.secondary">
+              Total: {transactions.length} transações
+            </Typography>
+          </Box>
         )}
-      </div>
-
-      {/* CSS para animações customizadas */}
-      <style>{`
-        @keyframes slideInFromTop {
-          0% {
-            opacity: 0;
-            transform: translateY(-10px);
-          }
-          100% {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-      `}</style>
+      </Paper>
     </div>
   )
 }
