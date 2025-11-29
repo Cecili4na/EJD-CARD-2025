@@ -126,7 +126,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           id: authUser.user.id,
           email: authUser.user.email || '',
           name: authUser.user.user_metadata?.name || null,
-          role: 'servico',
+          role: 'encontrista',
         }
       }
 
@@ -134,7 +134,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         id: response.data.id,
         email: response.data.email || authUser.user.email || '',
         name: response.data.name || authUser.user.user_metadata?.name || null,
-        role: (response.data.role as any) || 'servico',
+        role: (response.data.role as any) || 'encontrista',
       }
     } catch (error) {
       console.error('Error loading user profile:', error)
@@ -143,7 +143,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         id: authUser.user.id,
         email: authUser.user.email || '',
         name: authUser.user.user_metadata?.name || null,
-        role: 'servico',
+        role: 'encontrista',
       }
     }
   }
@@ -176,7 +176,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         id: authUser.user.id,
         email: authUser.user.email || '',
         name: authUser.user.user_metadata?.name || null,
-        role: 'servico' as const,
+        role: 'encontrista' as const,
       }
       
       // Só atualizar se o usuário mudou

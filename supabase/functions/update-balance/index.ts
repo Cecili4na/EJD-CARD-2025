@@ -15,6 +15,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
 import { getCorsHeaders } from '../_shared/cors.ts';
+import { roundMoney, safeSumMoney, safeSubtractMoney, hasSufficientBalance } from '../_shared/money.ts';
 
 Deno.serve(async (req: Request) => {
   const startTime = Date.now()
@@ -93,7 +94,7 @@ Deno.serve(async (req: Request) => {
       .eq('id', user.id)
       .single()
 
-    const userRole = (appUser?.role as string) || 'servico'
+    const userRole = (appUser?.role as string) || 'encontrista'
     if (userRole !== 'admin' && userRole !== 'comunicacao') {
       console.error(`[${new Date().toISOString()}] Acesso negado:`, {
         userId: user.id,
@@ -408,12 +409,14 @@ Deno.serve(async (req: Request) => {
       })
     }
 
-    const currentBalance = parseFloat(card.balance.toString())
+    // ⚠️ Operações monetárias seguras (evita erros de precisão float)
+    const currentBalance = roundMoney(card.balance)
+    const safeAmount = roundMoney(amount)
     const newBalance = type === 'credit' 
-      ? currentBalance + amount 
-      : currentBalance - amount
+      ? safeSumMoney(currentBalance, safeAmount) 
+      : safeSubtractMoney(currentBalance, safeAmount)
 
-    if (type === 'debit' && newBalance < 0) {
+    if (type === 'debit' && !hasSufficientBalance(currentBalance, safeAmount)) {
       console.error(`[${new Date().toISOString()}] Saldo insuficiente:`, {
         cardId,
         currentBalance,
@@ -431,17 +434,18 @@ Deno.serve(async (req: Request) => {
     }
 
     // Atualizar saldo e criar transação em paralelo
+    // ⚠️ Valores arredondados para garantir precisão
     const [updateResult, transactionResult] = await Promise.all([
       supabase
         .from('cards')
         .update({
-          balance: newBalance,
+          balance: roundMoney(newBalance),
           updated_at: new Date().toISOString()
         })
         .eq('id', cardId),
       supabase.from('transactions').insert({
         card_id: cardId,
-        amount: type === 'credit' ? amount : -amount,
+        amount: roundMoney(type === 'credit' ? safeAmount : -safeAmount),
         type,
         description: description || `${type === 'credit' ? 'Crédito' : 'Débito'} realizado por admin`,
         created_by: user.id

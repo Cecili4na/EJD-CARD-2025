@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { roundMoney, safeSumMoney } from '../_shared/money.ts'
 
 // Edge Function: Asaas Webhook
 // Recebe notificações do Asaas sobre pagamentos e atualiza o banco
@@ -187,18 +188,19 @@ Deno.serve(async (req: Request): Promise<Response> => {
       }
 
       if (!cardErr && cardRow) {
-        const currentBalance = Number(cardRow.balance || 0)
-        const amountToAdd = Number(existing.amount || 0)
-        const newBalance = currentBalance + amountToAdd
+        // ⚠️ Operações monetárias seguras (evita erros de precisão float)
+        const currentBalance = roundMoney(cardRow.balance || 0)
+        const amountToAdd = roundMoney(existing.amount || 0)
+        const newBalance = safeSumMoney(currentBalance, amountToAdd)
 
         console.log('[asaas-webhook] Saldo atual:', currentBalance, '+ valor:', amountToAdd, '= novo saldo:', newBalance)
 
         // Atualizar saldo do cartão
         const { error: balanceErr } = await supabaseAdmin
           .from('cards')
-          .update({ 
-            balance: newBalance, 
-            updated_at: new Date().toISOString() 
+          .update({
+            balance: roundMoney(newBalance),
+            updated_at: new Date().toISOString()
           })
           .eq('id', existing.card_id)
 
@@ -214,7 +216,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         .from('transactions')
         .insert({
           card_id: existing.card_id,
-          amount: existing.amount,
+          amount: roundMoney(existing.amount),
           type: 'credit',
           description: 'Abastecimento via PIX (Asaas)',
           created_by: 'asaas_webhook',
