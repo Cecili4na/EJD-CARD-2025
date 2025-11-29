@@ -87,7 +87,122 @@ Deno.serve(async (req: Request) => {
 
     console.log(`[${new Date().toISOString()}] Usuário autenticado:`, { userId: user.id, email: user.email })
 
-    // Buscar role do usuário
+    const { 
+      action,
+      cardId,
+      amount,
+      type,
+      description,
+      name,
+      cardNumber,
+      cardCode,
+      phoneNumber,
+      initialBalance
+    } = body
+
+    // ==================== ASSOCIAR CARTÃO (qualquer usuário autenticado) ====================
+    // Esta ação deve vir ANTES da verificação de role pois qualquer usuário pode associar
+    if (action === 'associate') {
+      console.log(`[${new Date().toISOString()}] Iniciando associação de cartão:`, {
+        cardNumber,
+        hasCardCode: !!cardCode,
+        userId: user.id
+      })
+
+      // Validações
+      if (!cardNumber || !cardCode) {
+        return new Response(JSON.stringify({
+          success: false,
+          error: 'Dados inválidos: cardNumber e cardCode são obrigatórios'
+        }), {
+          status: 400,
+          headers: { ...getCorsHeaders(origin), 'Content-Type': 'application/json' }
+        })
+      }
+
+      // Buscar cartão por número e código
+      const { data: existingCard, error: findError } = await supabase
+        .from('cards')
+        .select('id, is_associated, card_code, user_name')
+        .eq('card_number', cardNumber)
+        .maybeSingle()
+
+      if (findError || !existingCard) {
+        return new Response(JSON.stringify({
+          success: false,
+          error: 'Cartão não encontrado'
+        }), {
+          status: 404,
+          headers: { ...getCorsHeaders(origin), 'Content-Type': 'application/json' }
+        })
+      }
+
+      if (existingCard.card_code !== cardCode) {
+        return new Response(JSON.stringify({
+          success: false,
+          error: 'Código do cartão inválido'
+        }), {
+          status: 400,
+          headers: { ...getCorsHeaders(origin), 'Content-Type': 'application/json' }
+        })
+      }
+
+      if (existingCard.is_associated) {
+        return new Response(JSON.stringify({
+          success: false,
+          error: 'Cartão já associado. Fale com a coordenação do encontro se quiser mudar a conta do cartão associado.'
+        }), {
+          status: 400,
+          headers: { ...getCorsHeaders(origin), 'Content-Type': 'application/json' }
+        })
+      }
+
+      // Obter nome do usuário
+      const { data: authUser } = await supabaseAnon.auth.getUser(token)
+      const userName = authUser?.user?.user_metadata?.name || null
+
+      // Associar cartão ao usuário
+      const { data: updatedCard, error: updateError } = await supabase
+        .from('cards')
+        .update({
+          user_id: user.id,
+          user_name: userName,
+          is_associated: true,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', existingCard.id)
+        .eq('is_associated', false)
+        .select('*')
+        .single()
+
+      if (updateError || !updatedCard) {
+        return new Response(JSON.stringify({
+          success: false,
+          error: `Erro ao associar cartão: ${updateError?.message || 'Erro desconhecido'}`
+        }), {
+          status: 500,
+          headers: { ...getCorsHeaders(origin), 'Content-Type': 'application/json' }
+        })
+      }
+
+      const elapsedTime = Date.now() - startTime
+      console.log(`[${new Date().toISOString()}] Cartão associado com sucesso - Tempo: ${elapsedTime}ms:`, {
+        cardId: updatedCard.id,
+        cardNumber: updatedCard.card_number,
+        userId: user.id
+      })
+
+      return new Response(JSON.stringify({
+        success: true,
+        data: updatedCard
+      }), {
+        status: 200,
+        headers: { ...getCorsHeaders(origin), 'Content-Type': 'application/json' }
+      })
+    }
+
+    // ==================== VERIFICAR PERMISSÕES PARA OUTRAS AÇÕES ====================
+    // Criar cartão e atualizar saldo requerem admin ou comunicacao
     const { data: appUser } = await supabase
       .from('app_users')
       .select('role')
@@ -112,19 +227,6 @@ Deno.serve(async (req: Request) => {
     }
 
     console.log(`[${new Date().toISOString()}] Permissão verificada:`, { userId: user.id, role: userRole })
-
-    const { 
-      action,
-      cardId,
-      amount,
-      type,
-      description,
-      name,
-      cardNumber,
-      cardCode,
-      phoneNumber,
-      initialBalance
-    } = body
 
     // ==================== CRIAR CARTÃO ====================
     const isCreate = action === 'create' || (!cardId && name && cardNumber && phoneNumber)
@@ -248,93 +350,6 @@ Deno.serve(async (req: Request) => {
           card: newCard,
           message: `Cartão criado com sucesso${balance > 0 ? ` com saldo inicial de R$ ${balance.toFixed(2)}` : ''}!`
         }
-      }), {
-        status: 200,
-        headers: { ...getCorsHeaders(origin), 'Content-Type': 'application/json' }
-      })
-    }
-
-    // ==================== ASSOCIAR CARTÃO ====================
-    if (action === 'associate') {
-      // Validações
-      if (!cardNumber || !cardCode) {
-        return new Response(JSON.stringify({
-          success: false,
-          error: 'Dados inválidos: cardNumber e cardCode são obrigatórios'
-        }), {
-          status: 400,
-          headers: { ...getCorsHeaders(origin), 'Content-Type': 'application/json' }
-        })
-      }
-
-      // Buscar cartão por número e código
-      const { data: existingCard, error: findError } = await supabase
-        .from('cards')
-        .select('id, is_associated, card_code, user_name')
-        .eq('card_number', cardNumber)
-        .maybeSingle()
-
-      if (findError || !existingCard) {
-        return new Response(JSON.stringify({
-          success: false,
-          error: 'Cartão não encontrado'
-        }), {
-          status: 404,
-          headers: { ...getCorsHeaders(origin), 'Content-Type': 'application/json' }
-        })
-      }
-
-      if (existingCard.card_code !== cardCode) {
-        return new Response(JSON.stringify({
-          success: false,
-          error: 'Código do cartão inválido'
-        }), {
-          status: 400,
-          headers: { ...getCorsHeaders(origin), 'Content-Type': 'application/json' }
-        })
-      }
-
-      if (existingCard.is_associated) {
-        return new Response(JSON.stringify({
-          success: false,
-          error: 'Cartão já associado. Fale com a coordenação do encontro se quiser mudar a conta do cartão associado.'
-        }), {
-          status: 400,
-          headers: { ...getCorsHeaders(origin), 'Content-Type': 'application/json' }
-        })
-      }
-
-      // Obter nome do usuário
-      const { data: authUser } = await supabaseAnon.auth.getUser(token)
-      const userName = authUser?.user?.user_metadata?.name || null
-
-      // Associar cartão ao usuário
-      const { data: updatedCard, error: updateError } = await supabase
-        .from('cards')
-        .update({
-          user_id: user.id,
-          user_name: userName,
-          is_associated: true,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', existingCard.id)
-        .eq('is_associated', false)
-        .select('*')
-        .single()
-
-      if (updateError || !updatedCard) {
-        return new Response(JSON.stringify({
-          success: false,
-          error: `Erro ao associar cartão: ${updateError?.message || 'Erro desconhecido'}`
-        }), {
-          status: 500,
-          headers: { ...getCorsHeaders(origin), 'Content-Type': 'application/json' }
-        })
-      }
-
-      return new Response(JSON.stringify({
-        success: true,
-        data: updatedCard
       }), {
         status: 200,
         headers: { ...getCorsHeaders(origin), 'Content-Type': 'application/json' }
