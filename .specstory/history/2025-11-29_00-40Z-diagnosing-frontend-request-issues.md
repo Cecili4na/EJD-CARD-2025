@@ -1210,3 +1210,1304 @@ beforeLoad: async () => {
 
 ---
 
+_**User (2025-11-28 22:33Z)**_
+
+Quero continuar com esse plano
+
+Especialmente, as requisicoes para get-user-profile estao sendo muitas e ta tomando alguns segundos
+
+Especialmente precisamos de um mecanismo para evitar essa requisicao com algum cache no servidor 
+
+---
+
+_**Agent (model claude-4.5-opus-high-thinking, mode Agent)**_
+
+<think><details><summary>Thought Process</summary>
+O usuário quer continuar com o plano e está especialmente preocupado com as requisições de `get-user-profile`. Ele mencionou cache no servidor - isso significa que além do cache no frontend, ele quer implementar cache na Edge Function também.
+
+Vou:
+1. Continuar as implementações no frontend (completar o que já comecei)
+2. Adicionar cache na Edge Function `get-user-profile`
+
+Vou primeiro ver o código atual da Edge Function get-user-profile para entender como implementar o cache lá.</details></think>
+
+---
+
+Perfeito! Vou continuar o plano e adicionar cache tanto no frontend quanto no servidor (Edge Function). Vou primeiro ver a Edge Function `get-user-profile` para implementar o cache lá também.
+
+---
+
+<tool-use data-tool-type="read" data-tool-name="read_file">
+<details><summary>Tool use: **read_file** • Read file: /Users/lucis/computacao/EJD-CARD-2025/supabase/functions/get-user-profile/index.ts</summary>
+
+</details>
+</tool-use>
+
+---
+
+<tool-use data-tool-type="task" data-tool-name="todo_write">
+<details><summary>Tool use: **todo_write** • Todo List</summary>
+
+- [x] Documentar diagnóstico completo dos problemas identificados
+- [x] Implementar cache de sessão no auth-client para evitar chamadas duplicadas
+- [-] Refatorar AuthContext para unificar fluxo e eliminar chamadas duplicadas
+- [ ] Corrigir flash da tela de login mantendo loading até user carregar
+- [ ] Remover loadData duplicado do SupabaseDataContext
+- [ ] Otimizar hooks com React Query (staleTime, enabled)
+- [ ] Adicionar cache HTTP na Edge Function get-user-profile
+
+</details>
+</tool-use>
+
+---
+
+<think><details><summary>Thought Process</summary>
+O usuário quer continuar com o plano e especialmente precisa de:
+1. Reduzir as chamadas para get-user-profile
+2. Adicionar cache no servidor (Edge Function)
+
+Vou implementar cache HTTP na Edge Function para que o navegador possa cachear a resposta. Isso é ainda melhor que cache no cliente porque:
+1. Evita a latência da rede completamente
+2. O browser faz isso automaticamente
+
+Vou adicionar headers de Cache-Control na resposta da Edge Function. Como o perfil raramente muda, podemos usar um cache de alguns minutos com stale-while-revalidate para melhor UX.
+
+Vou continuar a implementação do plano completo:
+1. Completar o AuthContext
+2. Adicionar cache HTTP na Edge Function
+3. Otimizar os hooks
+4. Remover duplicações do SupabaseDataContext</details></think>
+
+---
+
+Perfeito! Vou continuar a implementação. Vou adicionar **cache HTTP no servidor** (Edge Function) que é ainda mais eficiente - o navegador cacheia automaticamente e evita completamente a requisição.
+
+Vou implementar tudo agora:
+
+---
+
+Cancelled
+
+---
+
+_**User (2025-11-28 22:33Z)**_
+
+Não, calma, quero cache client side apenas 
+
+---
+
+_**Agent (model claude-4.5-opus-high-thinking, mode Agent)**_
+
+<think><details><summary>Thought Process</summary>
+O usuário quer apenas cache no lado do cliente, não no servidor (Edge Function). Vou focar apenas nas otimizações do frontend:
+
+1. Cache de sessão no auth-client (já parcialmente feito)
+2. Cache de perfil no AuthContext (já parcialmente feito)
+3. Otimizar hooks com React Query
+4. Remover duplicações do SupabaseDataContext
+
+Vou apresentar o plano focado apenas em cache client-side e perguntar se ele quer que eu continue.</details></think>
+
+---
+
+Entendido! Cache apenas no cliente. Vou ajustar o plano:
+
+---
+
+# 📋 Plano Revisado: Cache Client-Side Apenas
+
+## Implementações Necessárias
+
+### 1. ✅ Cache de Sessão no `auth-client.ts` (já feito parcialmente)
+- Cache de `getSession()` com TTL de 10s
+- Evita múltiplas chamadas simultâneas
+
+### 2. ✅ Cache de Perfil no `AuthContext.tsx` (já feito parcialmente)
+- Cache de `getUserProfile()` com TTL de 30s
+- Unificação de `ensureAppUserRow` + `loadUserWithRole`
+- Correção do flash de login
+
+### 3. 🔄 Otimizar Hooks com React Query
+- Configurar `staleTime` adequado (2-5 min)
+- Remover `refetchOnMount: 'always'`
+- Remover `refetchOnWindowFocus: true`
+
+### 4. 🔄 Remover `loadData()` duplicado do `SupabaseDataContext`
+- Não carregar cards/products no mount
+- Deixar os hooks com React Query fazerem isso
+
+---
+
+## Resumo das Mudanças Client-Side
+
+| Local | Mudança | Impacto |
+|-------|---------|---------|
+| `auth-client.ts` | Cache de sessão 10s | -5 chamadas `user` |
+| `AuthContext.tsx` | Cache de perfil 30s + unificação | -5 chamadas `get-user-profile` |
+| `useCards.ts` | `staleTime: 2min`, remover refetch | -1 chamada `list-cards` |
+| `useProducts.ts` | `staleTime: 2min`, remover refetch | -1 chamada `list-products` |
+| `SupabaseDataContext.tsx` | Remover loadData de cards
+
+---
+
+_**User (2025-11-28 22:33Z)**_
+
+Crie um plans/refact-data.md com iso 
+
+---
+
+_**Agent (model claude-4.5-opus-high-thinking, mode Agent)**_
+
+<think><details><summary>Thought Process</summary>
+O usuário quer que eu crie um arquivo markdown com o plano de refatoração em `plans/refact-data.md`.</details></think>
+
+---
+
+<tool-use data-tool-type="write" data-tool-name="write">
+
+<details><summary>Tool use: **code_edit** • Edit file: /Users/lucis/computacao/EJD-CARD-2025/plans/refact-data.md</summary>
+
+**Chunk 1**
+Lines added: 383, lines removed: 1
+
+```diff
+@@ -1,1 +1,383 @@
+- 
++ # 📋 Plano de Refatoração: Otimização de Requisições e Cache Client-Side
++ 
++ &gt; **Data:** 2025-11-29  
++ &gt; **Status:** Planejado  
++ &gt; **Prioridade:** Alta
++ 
++ ---
++ 
++ ## 🔍 Diagnóstico do Problema
++ 
++ ### Requisições Observadas no Refresh (usuário logado)
++ 
++ &#96;&#96;&#96;
++ user                    200    1.2 kB    203 ms
++ user                    200    1.2 kB    235 ms
++ list-cards              200   15.8 kB    702 ms
++ user                    200    1.2 kB    217 ms
++ user                    200    1.2 kB    211 ms
++ list-products?lanchonete 200   2.0 kB    551 ms
++ user                    200    1.2 kB    224 ms
++ get-user-profile        200    0.8 kB    509 ms
++ list-products?lojinha   200    1.9 kB    495 ms
++ get-user-profile        200    0.8 kB   1.00 s
++ user                    200    1.2 kB    210 ms
++ get-user-profile        200    0.8 kB   1.72 s
++ get-user-profile        200    0.8 kB   2.17 s
++ list-cards?userId=...   200    1.0 kB    585 ms
++ get-user-profile        200    0.8 kB   2.68 s
++ get-user-profile        200    0.8 kB   3.16 s
++ &#96;&#96;&#96;
++ 
++ ### Resumo das Duplicações
++ 
++ | Endpoint | Chamadas | Tempo Total Aprox. |
++ |----------|----------|-------------------|
++ | &#96;user&#96; (Supabase Auth) | **7x** | ~1.5s |
++ | &#96;get-user-profile&#96; | **6x** | ~11s acumulado |
++ | &#96;list-cards&#96; | 2x | ~1.3s |
++ | &#96;list-products&#96; | 2x | ~1s |
++ 
++ ### Problemas Adicionais
++ 
++ 1. **Flash da tela de login** no refresh - usuário vê login antes de verificar sessão
++ 2. **Latência acumulada** - requisições em cascata ao invés de paralelas
++ 
++ ---
++ 
++ ## 🎯 Causa Raiz
++ 
++ ### 1. Chamadas &#96;user&#96; duplicadas
++ 
++ | Fonte | Arquivo | Linha |
++ |-------|---------|-------|
++ | &#96;beforeLoad&#96; | &#96;_layout.tsx&#96; | L8-17 |
++ | &#96;init()&#96; | &#96;AuthContext.tsx&#96; | L41-51 |
++ | &#96;onAuthStateChange&#96; | &#96;AuthContext.tsx&#96; | L55-62 |
++ | &#96;getAuthToken()&#96; em cada request | &#96;api-client.ts&#96; | L28-36 |
++ 
++ ### 2. Chamadas &#96;get-user-profile&#96; duplicadas
++ 
++ | Fonte | Arquivo | Motivo |
++ |-------|---------|--------|
++ | &#96;ensureAppUserRow()&#96; | &#96;AuthContext.tsx&#96; | Chama &#96;api.getUserProfile()&#96; |
++ | &#96;loadUserWithRole()&#96; | &#96;AuthContext.tsx&#96; | Chama &#96;api.getUserProfile()&#96; separadamente |
++ | &#96;Promise.all()&#96; | &#96;AuthContext.tsx&#96; | Executa ambas em paralelo = 2x |
++ | &#96;onAuthStateChange&#96; | &#96;AuthContext.tsx&#96; | Dispara tudo novamente |
++ 
++ ### 3. Chamadas &#96;list-cards&#96; e &#96;list-products&#96; duplicadas
++ 
++ | Fonte | Arquivo |
++ |-------|---------|
++ | &#96;loadData()&#96; | &#96;SupabaseDataContext.tsx&#96; |
++ | &#96;useCards()&#96; / &#96;useProducts()&#96; hooks | Páginas que usam |
++ | &#96;useCardByUserId()&#96; | &#96;HomePage.tsx&#96; |
++ 
++ ### 4. Flash de Login
++ 
++ &#96;&#96;&#96;typescript
++ // AuthContext.tsx - PROBLEMA
++ const init = async () =&gt; {
++   const { data } = await auth.getSession()
++   setIsLoading(false)  // ❌ Termina loading ANTES de popular user
++   void handleAuthChange(...)  // User é populado DEPOIS
++ }
++ &#96;&#96;&#96;
++ 
++ ---
++ 
++ ## 🛠️ Plano de Implementação (Client-Side)
++ 
++ ### Fase 1: Cache de Sessão no &#96;auth-client.ts&#96;
++ 
++ **Objetivo:** Evitar múltiplas chamadas &#96;getSession()&#96; em cascata
++ 
++ **Arquivo:** &#96;src/lib/auth-client.ts&#96;
++ 
++ &#96;&#96;&#96;typescript
++ // Cache com TTL de 10 segundos
++ interface SessionCache {
++   session: any
++   timestamp: number
++ }
++ let _sessionCache: SessionCache | null = null
++ let _pendingSessionRequest: Promise&lt;any&gt; | null = null
++ const SESSION_CACHE_TTL = 10000 // 10 segundos
++ 
++ export const invalidateSessionCache = () =&gt; {
++   _sessionCache = null
++   _pendingSessionRequest = null
++ }
++ 
++ export const auth = {
++   getSession: async () =&gt; {
++     // 1. Retornar cache se válido
++     if (_sessionCache &amp;&amp; Date.now() - _sessionCache.timestamp &lt; SESSION_CACHE_TTL) {
++       return { data: { session: _sessionCache.session }, error: null }
++     }
++     
++     // 2. Aguardar requisição pendente se existir (deduplicação)
++     if (_pendingSessionRequest) {
++       return _pendingSessionRequest
++     }
++     
++     // 3. Fazer nova requisição e cachear
++     _pendingSessionRequest = client.auth.getSession().then((result) =&gt; {
++       _sessionCache = { session: result.data.session, timestamp: Date.now() }
++       _pendingSessionRequest = null
++       return result
++     })
++     
++     return _pendingSessionRequest
++   },
++   
++   signOut: async () =&gt; {
++     invalidateSessionCache() // Limpar cache no logout
++     return client.auth.signOut()
++   }
++ }
++ &#96;&#96;&#96;
++ 
++ **Impacto:** Reduz chamadas &#96;user&#96; de 7 para ~1-2
++ 
++ ---
++ 
++ ### Fase 2: Refatorar &#96;AuthContext.tsx&#96;
++ 
++ **Objetivo:** Eliminar chamadas duplicadas e corrigir flash de login
++ 
++ **Arquivo:** &#96;src/contexts/AuthContext.tsx&#96;
++ 
++ **Mudanças:**
++ 
++ 1. **Unificar** &#96;ensureAppUserRow()&#96; + &#96;loadUserWithRole()&#96; → &#96;loadUserProfile()&#96;
++ 2. **Adicionar cache** de perfil com TTL de 30s
++ 3. **Manter &#96;isLoading=true&#96;** até user estar carregado
++ 4. **Ignorar evento &#96;INITIAL_SESSION&#96;** no listener (evita duplicação)
++ 
++ &#96;&#96;&#96;typescript
++ // Cache de perfil
++ interface ProfileCache {
++   data: User | null
++   timestamp: number
++   userId: string
++ }
++ let _profileCache: ProfileCache | null = null
++ let _pendingProfileRequest: Promise&lt;User | null&gt; | null = null
++ const PROFILE_CACHE_TTL = 30000 // 30 segundos
++ 
++ const loadUserProfile = async (userId: string, authUserData: any): Promise&lt;User | null&gt; =&gt; {
++   // Verificar cache
++   if (_profileCache &amp;&amp; 
++       _profileCache.userId === userId &amp;&amp; 
++       Date.now() - _profileCache.timestamp &lt; PROFILE_CACHE_TTL) {
++     return _profileCache.data
++   }
++   
++   // Deduplicar requisições pendentes
++   if (_pendingProfileRequest) {
++     return _pendingProfileRequest
++   }
++   
++   // Fazer requisição única
++   _pendingProfileRequest = (async () =&gt; {
++     try {
++       const response = await api.getUserProfile()
++       // ... processar e cachear
++     } finally {
++       _pendingProfileRequest = null
++     }
++   })()
++   
++   return _pendingProfileRequest
++ }
++ 
++ // Init corrigido
++ const init = async () =&gt; {
++   const { data } = await auth.getSession()
++   
++   if (!data.session?.user) {
++     setUser(null)
++     setIsLoading(false)
++     return
++   }
++   
++   // ✅ CARREGA PERFIL ANTES de terminar loading
++   const userProfile = await loadUserProfile(data.session.user.id, data.session.user)
++   setUser(userProfile)
++   setIsLoading(false) // Só termina DEPOIS de ter o user
++ }
++ &#96;&#96;&#96;
++ 
++ **Impacto:** 
++ - Reduz &#96;get-user-profile&#96; de 6 para 1
++ - Elimina flash de login
++ 
++ ---
++ 
++ ### Fase 3: Otimizar Hooks com React Query
++ 
++ **Objetivo:** Configurar cache inteligente nos hooks
++ 
++ #### &#96;src/hooks/useProducts.ts&#96;
++ 
++ &#96;&#96;&#96;typescript
++ // ANTES
++ export function useProducts(category?: ProductCategory) {
++   return useQuery({
++     queryKey: productKeys.list(category),
++     queryFn: ...,
++     refetchOnMount: &#39;always&#39;, // ❌ Sempre refaz
++   })
++ }
++ 
++ // DEPOIS
++ export function useProducts(category?: ProductCategory) {
++   return useQuery({
++     queryKey: productKeys.list(category),
++     queryFn: ...,
++     staleTime: 1000 * 60 * 2, // 2 minutos - dados frescos
++     refetchOnMount: false,    // Não refaz se cache válido
++   })
++ }
++ &#96;&#96;&#96;
++ 
++ #### &#96;src/hooks/useCards.ts&#96;
++ 
++ &#96;&#96;&#96;typescript
++ // ANTES
++ export function useCardByUserId(userId: string, enabled = true) {
++   return useQuery({
++     ...
++     refetchOnMount: true,         // ❌
++     refetchOnWindowFocus: true,   // ❌
++   })
++ }
++ 
++ // DEPOIS
++ export function useCardByUserId(userId: string, enabled = true) {
++   return useQuery({
++     ...
++     staleTime: 1000 * 60 * 2,     // 2 minutos
++     refetchOnMount: false,
++     refetchOnWindowFocus: false,
++   })
++ }
++ &#96;&#96;&#96;
++ 
++ **Impacto:** Reduz chamadas &#96;list-cards&#96; e &#96;list-products&#96; pela metade
++ 
++ ---
++ 
++ ### Fase 4: Simplificar &#96;SupabaseDataContext.tsx&#96;
++ 
++ **Objetivo:** Remover carregamento duplicado no mount
++ 
++ **Arquivo:** &#96;src/contexts/SupabaseDataContext.tsx&#96;
++ 
++ **Mudanças:**
++ - Remover &#96;api.listCards()&#96; do &#96;loadData()&#96;
++ - Remover &#96;api.listProducts()&#96; do &#96;loadData()&#96;
++ - Manter contexto apenas para **operações** (create, update, delete)
++ - Delegar **leitura** aos hooks com React Query
++ 
++ &#96;&#96;&#96;typescript
++ // ANTES
++ const loadData = async () =&gt; {
++   const cardsResponse = await api.listCards()        // ❌ Duplicado
++   const lojinhaResponse = await api.listProducts(&#39;lojinha&#39;)    // ❌ Duplicado
++   const lanchoneteResponse = await api.listProducts(&#39;lanchonete&#39;) // ❌ Duplicado
++   // ...
++ }
++ 
++ // DEPOIS
++ const loadData = async () =&gt; {
++   // Apenas inicializar estrutura - dados carregados pelos hooks quando necessário
++   setData({
++     balances: new Map(),
++     products: { lojinha: [], lanchonete: [] },
++     sales: [],
++     orders: [],
++     cards: [],
++     coupons: []
++   })
++   setIsLoading(false)
++ }
++ &#96;&#96;&#96;
++ 
++ **Impacto:** Elimina carregamento duplicado no mount
++ 
++ ---
++ 
++ ### Fase 5 (Opcional): Otimizar &#96;_layout.tsx&#96;
++ 
++ **Objetivo:** Evitar &#96;getSession()&#96; redundante
++ 
++ **Opção A:** Remover verificação (já feita no &#96;__root.tsx&#96;)
++ 
++ &#96;&#96;&#96;typescript
++ // ANTES
++ beforeLoad: async () =&gt; {
++   const { data: { session } } = await auth.getSession() // Duplicado
++   if (!session) throw redirect({ to: &#39;/login&#39; })
++ }
++ 
++ // DEPOIS - confiar no cache do auth-client
++ // O cache implementado na Fase 1 resolve isso automaticamente
++ &#96;&#96;&#96;
++ 
++ ---
++ 
++ ## 📊 Resultado Esperado
++ 
++ | Métrica | Antes | Depois |
++ |---------|-------|--------|
++ | Chamadas &#96;user&#96; | 7 | 1-2 |
++ | Chamadas &#96;get-user-profile&#96; | 6 | 1 |
++ | Chamadas &#96;list-cards&#96; | 2 | 1 |
++ | Chamadas &#96;list-products&#96; | 2+ | 1 por categoria |
++ | Flash de login | Sim | Não |
++ | Tempo de carregamento inicial | ~3s+ | ~500ms |
++ 
++ ---
++ 
++ ## ⚠️ Riscos e Mitigações
++ 
++ | Risco | Mitigação |
++ |-------|-----------|
++ | Cache desatualizado | TTL curto (10-30s) + invalidação em login/logout |
++ | Dados inconsistentes após mutations | &#96;queryClient.invalidateQueries()&#96; após mutations |
++ | Regressões | Testar fluxos de login/logout/refresh |
++ 
++ ---
++ 
++ ## 📝 Checklist de Implementação
++ 
++ - [ ] **Fase 1:** Cache de sessão em &#96;auth-client.ts&#96;
++ - [ ] **Fase 2:** Refatorar &#96;AuthContext.tsx&#96;
++ - [ ] **Fase 3:** Otimizar &#96;useProducts.ts&#96;
++ - [ ] **Fase 3:** Otimizar &#96;useCards.ts&#96;
++ - [ ] **Fase 4:** Simplificar &#96;SupabaseDataContext.tsx&#96;
++ - [ ] **Fase 5:** Otimizar &#96;_layout.tsx&#96; (opcional)
++ - [ ] **Teste:** Login/logout funciona corretamente
++ - [ ] **Teste:** Refresh não mostra flash de login
++ - [ ] **Teste:** Dados atualizam após mutations
++ 
++ ---
++ 
++ ## 📁 Arquivos Afetados
++ 
++ &#96;&#96;&#96;
++ src/
++ ├── lib/
++ │   └── auth-client.ts          # Fase 1
++ ├── contexts/
++ │   ├── AuthContext.tsx         # Fase 2
++ │   └── SupabaseDataContext.tsx # Fase 4
++ ├── hooks/
++ │   ├── useCards.ts             # Fase 3
++ │   └── useProducts.ts          # Fase 3
++ └── routes/
++     └── _layout.tsx             # Fase 5 (opcional)
++ &#96;&#96;&#96;
++ 
+```
+
+</details>
+
+</tool-use>
+
+---
+
+<think><details><summary>Thought Process</summary>
+Criei o arquivo de plano. Agora preciso reverter as mudanças que já fiz nos arquivos (auth-client.ts e AuthContext.tsx) para deixar o código no estado original, já que o usuário pediu para ver o plano primeiro.</details></think>
+
+---
+
+<tool-use data-tool-type="task" data-tool-name="todo_write">
+<details><summary>Tool use: **todo_write** • Todo List</summary>
+
+- [x] Documentar diagnóstico completo dos problemas identificados
+- [ ] Implementar cache de sessão no auth-client para evitar chamadas duplicadas
+- [ ] Refatorar AuthContext para unificar fluxo e eliminar chamadas duplicadas
+- [ ] Corrigir flash da tela de login mantendo loading até user carregar
+- [ ] Remover loadData duplicado do SupabaseDataContext
+- [ ] Otimizar hooks com React Query (staleTime, enabled)
+- [!] Adicionar cache HTTP na Edge Function get-user-profile
+
+</details>
+</tool-use>
+
+---
+
+<think><details><summary>Thought Process</summary>
+Criei o arquivo de plano. Mas eu tinha começado a implementar algumas mudanças nos arquivos auth-client.ts e AuthContext.tsx antes do usuário me pedir para parar. Devo mencionar isso ao usuário e perguntar se quer que eu reverta.</details></think>
+
+---
+
+Pronto! Criei o plano completo em `plans/refact-data.md`.
+
+⚠️ **Nota:** Eu já tinha começado a implementar algumas mudanças em `src/lib/auth-client.ts` e `src/contexts/AuthContext.tsx` antes de você pedir para parar. 
+
+Quer que eu:
+1. **Reverta** essas mudanças para deixar o código no estado original?
+2. **Mantenha** o que já foi feito e continue a partir daí quando aprovar?
+
+---
+
+_**User (2025-11-28 22:33Z)**_
+
+Inclua no plano o uso do Zustand para guardarmos essas informacoes de forma segura
+
+---
+
+_**Agent (model claude-4.5-opus-high-thinking, mode Agent)**_
+
+<think><details><summary>Thought Process</summary>
+O usuário quer que eu inclua o Zustand no plano para gerenciar o estado/cache de forma mais robusta. Zustand é uma biblioteca de gerenciamento de estado leve e simples que seria uma boa escolha para:
+
+1. Substituir os caches manuais (variáveis let)
+2. Centralizar o estado de autenticação
+3. Persistir dados entre recarregamentos (opcional)
+4. Ter um estado mais previsível e debuggável
+
+Vou atualizar o plano para incluir o Zustand como parte da solução.</details></think>
+
+---
+
+<tool-use data-tool-type="search" data-tool-name="grep">
+<details>
+<summary>Tool use: **grep** • Grep for "zustand" in "/Users/lucis/computacao/EJD-CARD-2025" • 0 matches</summary>
+
+Output mode: content
+
+
+_No matches found_
+
+</details>
+</tool-use>
+
+---
+
+<think><details><summary>Thought Process</summary>
+Zustand não está instalado ainda. Vou atualizar o plano para incluir a instalação e uso do Zustand.</details></think>
+
+---
+
+<tool-use data-tool-type="read" data-tool-name="read_file">
+<details><summary>Tool use: **read_file** • Read file: /Users/lucis/computacao/EJD-CARD-2025/package.json</summary>
+
+</details>
+</tool-use>
+
+---
+
+<think><details><summary>Thought Process</summary>
+Zustand não está instalado. Vou atualizar o plano para incluir o Zustand como parte da solução, explicando como ele vai ajudar a gerenciar o estado de autenticação e cache de forma mais robusta.</details></think>
+
+---
+
+<tool-use data-tool-type="write" data-tool-name="search_replace">
+
+<details><summary>Tool use: **code_edit** • Edit file: /Users/lucis/computacao/EJD-CARD-2025/plans/refact-data.md</summary>
+
+**Chunk 1**
+Lines added: 16, lines removed: undefined
+
+```diff
+@@ -4,4 +4,20 @@
+  &gt; **Status:** Planejado  
+  &gt; **Prioridade:** Alta
++ 
++ ---
++ 
++ ## 📦 Dependências a Instalar
++ 
++ &#96;&#96;&#96;bash
++ npm install zustand
++ &#96;&#96;&#96;
++ 
++ **Por que Zustand?**
++ - Leve (~1KB) e sem boilerplate
++ - Integração nativa com React (sem providers obrigatórios)
++ - Suporte a persistência (localStorage/sessionStorage)
++ - DevTools para debug
++ - Tipagem TypeScript excelente
++ - Evita prop drilling e re-renders desnecessários
+  
+  ---
+```
+
+</details>
+
+</tool-use>
+
+---
+
+<think><details><summary>Thought Process</summary>
+Agora vou adicionar uma seção sobre a arquitetura com Zustand, substituindo os caches manuais por stores.</details></think>
+
+---
+
+<tool-use data-tool-type="write" data-tool-name="search_replace">
+
+<details><summary>Tool use: **code_edit** • Edit file: /Users/lucis/computacao/EJD-CARD-2025/plans/refact-data.md</summary>
+
+**Chunk 1**
+Lines added: 136, lines removed: 29
+
+```diff
+@@ -105,49 +105,156 @@
+  ## 🛠️ Plano de Implementação (Client-Side)
+  
+- ### Fase 1: Cache de Sessão no &#96;auth-client.ts&#96;
++ ### Fase 0: Criar Store Zustand para Autenticação
+  
+- **Objetivo:** Evitar múltiplas chamadas &#96;getSession()&#96; em cascata
++ **Objetivo:** Centralizar estado de auth com cache seguro e persistência
+  
+- **Arquivo:** &#96;src/lib/auth-client.ts&#96;
++ **Novo arquivo:** &#96;src/stores/authStore.ts&#96;
+  
+  &#96;&#96;&#96;typescript
+- // Cache com TTL de 10 segundos
++ import { create } from &#39;zustand&#39;
++ import { persist, createJSONStorage } from &#39;zustand/middleware&#39;
++ 
++ interface User {
++   id: string
++   email: string
++   name?: string | null
++   role: &#39;admin&#39; | &#39;lojinha&#39; | &#39;lanchonete&#39; | &#39;comunicacao&#39; | &#39;servico&#39; | &#39;encontrista&#39;
++ }
++ 
+  interface SessionCache {
+    session: any
+    timestamp: number
+  }
+- let _sessionCache: SessionCache | null = null
+- let _pendingSessionRequest: Promise&lt;any&gt; | null = null
+- const SESSION_CACHE_TTL = 10000 // 10 segundos
+- 
+- export const invalidateSessionCache = () =&gt; {
+-   _sessionCache = null
+-   _pendingSessionRequest = null
+- }
++ 
++ interface AuthState {
++   // Estado
++   user: User | null
++   isLoading: boolean
++   isInitialized: boolean
++   sessionCache: SessionCache | null
++   
++   // Constantes
++   SESSION_CACHE_TTL: number
++   PROFILE_CACHE_TTL: number
++   
++   // Actions
++   setUser: (user: User | null) =&gt; void
++   setLoading: (loading: boolean) =&gt; void
++   setInitialized: (initialized: boolean) =&gt; void
++   
++   // Cache de sessão
++   getCachedSession: () =&gt; SessionCache | null
++   setCachedSession: (session: any) =&gt; void
++   invalidateSession: () =&gt; void
++   isSessionValid: () =&gt; boolean
++   
++   // Reset completo (logout)
++   reset: () =&gt; void
++ }
++ 
++ export const useAuthStore = create&lt;AuthState&gt;()(
++   persist(
++     (set, get) =&gt; ({
++       // Estado inicial
++       user: null,
++       isLoading: true,
++       isInitialized: false,
++       sessionCache: null,
++       
++       // Constantes de TTL
++       SESSION_CACHE_TTL: 10000,  // 10 segundos
++       PROFILE_CACHE_TTL: 30000,  // 30 segundos
++       
++       // Actions básicas
++       setUser: (user) =&gt; set({ user }),
++       setLoading: (isLoading) =&gt; set({ isLoading }),
++       setInitialized: (isInitialized) =&gt; set({ isInitialized }),
++       
++       // Cache de sessão
++       getCachedSession: () =&gt; {
++         const { sessionCache, SESSION_CACHE_TTL } = get()
++         if (sessionCache &amp;&amp; Date.now() - sessionCache.timestamp &lt; SESSION_CACHE_TTL) {
++           return sessionCache
++         }
++         return null
++       },
++       
++       setCachedSession: (session) =&gt; set({ 
++         sessionCache: { session, timestamp: Date.now() } 
++       }),
++       
++       invalidateSession: () =&gt; set({ sessionCache: null }),
++       
++       isSessionValid: () =&gt; {
++         const { sessionCache, SESSION_CACHE_TTL } = get()
++         return !!(sessionCache &amp;&amp; Date.now() - sessionCache.timestamp &lt; SESSION_CACHE_TTL)
++       },
++       
++       // Reset completo
++       reset: () =&gt; set({ 
++         user: null, 
++         isLoading: false, 
++         sessionCache: null,
++         isInitialized: true 
++       }),
++     }),
++     {
++       name: &#39;ejd-auth-storage&#39;,
++       storage: createJSONStorage(() =&gt; sessionStorage), // sessionStorage para segurança
++       partialize: (state) =&gt; ({ 
++         // Persistir apenas user e sessionCache (não loading states)
++         user: state.user,
++         sessionCache: state.sessionCache,
++       }),
++     }
++   )
++ )
++ 
++ // Seletores para performance (evita re-renders)
++ export const useUser = () =&gt; useAuthStore((state) =&gt; state.user)
++ export const useIsLoading = () =&gt; useAuthStore((state) =&gt; state.isLoading)
++ export const useIsInitialized = () =&gt; useAuthStore((state) =&gt; state.isInitialized)
++ &#96;&#96;&#96;
++ 
++ **Benefícios do Zustand:**
++ - Estado centralizado e previsível
++ - Persistência automática em &#96;sessionStorage&#96; (mais seguro que localStorage)
++ - Seletores para evitar re-renders desnecessários
++ - Fácil de testar e debuggar
++ - Funciona fora de componentes React (em &#96;auth-client.ts&#96;)
++ 
++ ---
++ 
++ ### Fase 1: Integrar Zustand no &#96;auth-client.ts&#96;
++ 
++ **Objetivo:** Usar store Zustand ao invés de variáveis globais
++ 
++ **Arquivo:** &#96;src/lib/auth-client.ts&#96;
++ 
++ &#96;&#96;&#96;typescript
++ import { useAuthStore } from &#39;../stores/authStore&#39;
++ 
++ // Acessar store fora de componentes React
++ const getAuthStore = () =&gt; useAuthStore.getState()
+  
+  export const auth = {
+    getSession: async () =&gt; {
+-     // 1. Retornar cache se válido
+-     if (_sessionCache &amp;&amp; Date.now() - _sessionCache.timestamp &lt; SESSION_CACHE_TTL) {
+-       return { data: { session: _sessionCache.session }, error: null }
++     const store = getAuthStore()
++     
++     // 1. Verificar cache no Zustand
++     const cachedSession = store.getCachedSession()
++     if (cachedSession) {
++       return { data: { session: cachedSession.session }, error: null }
+      }
+      
+-     // 2. Aguardar requisição pendente se existir (deduplicação)
+-     if (_pendingSessionRequest) {
+-       return _pendingSessionRequest
+-     }
+-     
+-     // 3. Fazer nova requisição e cachear
+-     _pendingSessionRequest = client.auth.getSession().then((result) =&gt; {
+-       _sessionCache = { session: result.data.session, timestamp: Date.now() }
+-       _pendingSessionRequest = null
+-       return result
+-     })
+-     
+-     return _pendingSessionRequest
++     // 2. Fazer requisição e salvar no store
++     const result = await client.auth.getSession()
++     store.setCachedSession(result.data.session)
++     return result
+    },
+    
+    signOut: async () =&gt; {
+-     invalidateSessionCache() // Limpar cache no logout
++     const store = getAuthStore()
++     store.reset() // Limpa tudo no logout
+      return client.auth.signOut()
+    }
+```
+
+**Chunk 2**
+Lines added: 62, lines removed: 60
+
+```diff
+@@ -159,74 +266,76 @@
+  ---
+  
+- ### Fase 2: Refatorar &#96;AuthContext.tsx&#96;
++ ### Fase 2: Refatorar &#96;AuthContext.tsx&#96; com Zustand
+  
+- **Objetivo:** Eliminar chamadas duplicadas e corrigir flash de login
++ **Objetivo:** Simplificar AuthContext usando Zustand como fonte da verdade
+  
+  **Arquivo:** &#96;src/contexts/AuthContext.tsx&#96;
+- 
+- **Mudanças:**
+- 
+- 1. **Unificar** &#96;ensureAppUserRow()&#96; + &#96;loadUserWithRole()&#96; → &#96;loadUserProfile()&#96;
+- 2. **Adicionar cache** de perfil com TTL de 30s
+- 3. **Manter &#96;isLoading=true&#96;** até user estar carregado
+- 4. **Ignorar evento &#96;INITIAL_SESSION&#96;** no listener (evita duplicação)
+  
+  &#96;&#96;&#96;typescript
+- // Cache de perfil
+- interface ProfileCache {
+-   data: User | null
+-   timestamp: number
+-   userId: string
+- }
+- let _profileCache: ProfileCache | null = null
+- let _pendingProfileRequest: Promise&lt;User | null&gt; | null = null
+- const PROFILE_CACHE_TTL = 30000 // 30 segundos
+- 
+- const loadUserProfile = async (userId: string, authUserData: any): Promise&lt;User | null&gt; =&gt; {
+-   // Verificar cache
+-   if (_profileCache &amp;&amp; 
+-       _profileCache.userId === userId &amp;&amp; 
+-       Date.now() - _profileCache.timestamp &lt; PROFILE_CACHE_TTL) {
+-     return _profileCache.data
+-   }
+-   
+-   // Deduplicar requisições pendentes
+-   if (_pendingProfileRequest) {
+-     return _pendingProfileRequest
+-   }
+-   
+-   // Fazer requisição única
+-   _pendingProfileRequest = (async () =&gt; {
+-     try {
+-       const response = await api.getUserProfile()
+-       // ... processar e cachear
+-     } finally {
+-       _pendingProfileRequest = null
+-     }
+-   })()
+-   
+-   return _pendingProfileRequest
+- }
+- 
+- // Init corrigido
+- const init = async () =&gt; {
+-   const { data } = await auth.getSession()
+-   
+-   if (!data.session?.user) {
+-     setUser(null)
+-     setIsLoading(false)
+-     return
+-   }
+-   
+-   // ✅ CARREGA PERFIL ANTES de terminar loading
+-   const userProfile = await loadUserProfile(data.session.user.id, data.session.user)
+-   setUser(userProfile)
+-   setIsLoading(false) // Só termina DEPOIS de ter o user
++ import { useAuthStore, useUser, useIsLoading } from &#39;../stores/authStore&#39;
++ 
++ export const AuthProvider: React.FC&lt;{ children: React.ReactNode }&gt; = ({ children }) =&gt; {
++   const store = useAuthStore()
++   const initRef = useRef(false)
++   
++   // Inicialização única
++   useEffect(() =&gt; {
++     if (initRef.current || store.isInitialized) return
++     initRef.current = true
++     
++     const init = async () =&gt; {
++       try {
++         // Verificar se já temos user no store (persistido)
++         if (store.user) {
++           store.setLoading(false)
++           store.setInitialized(true)
++           return
++         }
++         
++         const { data } = await auth.getSession()
++         
++         if (!data.session?.user) {
++           store.reset()
++           return
++         }
++         
++         // Carregar perfil completo
++         const userProfile = await loadUserProfile(data.session.user.id, data.session.user)
++         store.setUser(userProfile)
++         store.setLoading(false)
++         store.setInitialized(true)
++         
++       } catch (e) {
++         console.error(&#39;Auth init error:&#39;, e)
++         store.reset()
++       }
++     }
++     
++     init()
++   }, [])
++   
++   // ... resto do provider
++ }
++ 
++ // Hook simplificado
++ export const useAuth = () =&gt; {
++   const user = useUser()
++   const isLoading = useIsLoading()
++   const store = useAuthStore()
++   
++   return {
++     user,
++     isLoading,
++     login: store.login,
++     logout: store.reset,
++     // ...
++   }
+  }
+  &#96;&#96;&#96;
+  
+  **Impacto:** 
+  - Reduz &#96;get-user-profile&#96; de 6 para 1
+- - Elimina flash de login
++ - Elimina flash de login (user pode estar persistido)
++ - Código mais limpo e testável
+  
+  ---
+```
+
+</details>
+
+</tool-use>
+
+---
+
+<think><details><summary>Thought Process</summary>
+Agora vou atualizar a seção de arquivos afetados e o checklist para incluir o Zustand.</details></think>
+
+---
+
+<tool-use data-tool-type="write" data-tool-name="search_replace">
+
+<details><summary>Tool use: **code_edit** • Edit file: /Users/lucis/computacao/EJD-CARD-2025/plans/refact-data.md</summary>
+
+**Chunk 1**
+Lines added: 4, lines removed: 2
+
+```diff
+@@ -479,6 +479,8 @@
+  ## 📝 Checklist de Implementação
+  
+- - [ ] **Fase 1:** Cache de sessão em &#96;auth-client.ts&#96;
+- - [ ] **Fase 2:** Refatorar &#96;AuthContext.tsx&#96;
++ - [ ] **Fase 0:** Instalar Zustand (&#96;npm install zustand&#96;)
++ - [ ] **Fase 0:** Criar &#96;src/stores/authStore.ts&#96;
++ - [ ] **Fase 1:** Integrar Zustand no &#96;auth-client.ts&#96;
++ - [ ] **Fase 2:** Refatorar &#96;AuthContext.tsx&#96; com Zustand
+  - [ ] **Fase 3:** Otimizar &#96;useProducts.ts&#96;
+  - [ ] **Fase 3:** Otimizar &#96;useCards.ts&#96;
+```
+
+**Chunk 2**
+Lines added: 1, lines removed: undefined
+
+```diff
+@@ -488,4 +490,5 @@
+  - [ ] **Teste:** Refresh não mostra flash de login
+  - [ ] **Teste:** Dados atualizam após mutations
++ - [ ] **Teste:** Persistência funciona (fechar/abrir aba)
+  
+  ---
+```
+
+**Chunk 3**
+Lines added: 2, lines removed: undefined
+
+```diff
+@@ -495,4 +498,6 @@
+  &#96;&#96;&#96;
+  src/
++ ├── stores/
++ │   └── authStore.ts            # Fase 0 (NOVO)
+  ├── lib/
+  │   └── auth-client.ts          # Fase 1
+```
+
+**Chunk 4**
+Lines added: 76, lines removed: undefined
+
+```diff
+@@ -506,4 +511,80 @@
+      └── _layout.tsx             # Fase 5 (opcional)
+  &#96;&#96;&#96;
++ 
++ ---
++ 
++ ## 🔄 Fluxo com Zustand
++ 
++ &#96;&#96;&#96;
++ ┌─────────────────────────────────────────────────────────────────┐
++ │                        REFRESH/LOAD                             │
++ ├─────────────────────────────────────────────────────────────────┤
++ │                                                                 │
++ │  1. App inicia                                                  │
++ │     │                                                           │
++ │     ▼                                                           │
++ │  2. Zustand carrega estado do sessionStorage                    │
++ │     │                                                           │
++ │     ├── Se tem user válido → Mostra app (sem flash!)            │
++ │     │                                                           │
++ │     └── Se não tem user → Continua...                           │
++ │         │                                                       │
++ │         ▼                                                       │
++ │  3. auth.getSession()                                           │
++ │     │                                                           │
++ │     ├── Cache hit (Zustand) → Retorna cache                     │
++ │     │                                                           │
++ │     └── Cache miss → Faz requisição → Salva no Zustand          │
++ │         │                                                       │
++ │         ▼                                                       │
++ │  4. Se tem sessão válida:                                       │
++ │     │                                                           │
++ │     ▼                                                           │
++ │  5. loadUserProfile() (1 única chamada)                         │
++ │     │                                                           │
++ │     ▼                                                           │
++ │  6. Salva user no Zustand → Mostra app                          │
++ │                                                                 │
++ └─────────────────────────────────────────────────────────────────┘
++ 
++ ┌─────────────────────────────────────────────────────────────────┐
++ │                          LOGOUT                                 │
++ ├─────────────────────────────────────────────────────────────────┤
++ │                                                                 │
++ │  1. Usuário clica em &quot;Sair&quot;                                     │
++ │     │                                                           │
++ │     ▼                                                           │
++ │  2. store.reset() → Limpa user + sessionCache + sessionStorage  │
++ │     │                                                           │
++ │     ▼                                                           │
++ │  3. auth.signOut() → Limpa sessão no Supabase                   │
++ │     │                                                           │
++ │     ▼                                                           │
++ │  4. Redirect para /login                                        │
++ │                                                                 │
++ └─────────────────────────────────────────────────────────────────┘
++ &#96;&#96;&#96;
++ 
++ ---
++ 
++ ## 🔐 Considerações de Segurança
++ 
++ ### Por que &#96;sessionStorage&#96; ao invés de &#96;localStorage&#96;?
++ 
++ | Aspecto | sessionStorage | localStorage |
++ |---------|---------------|--------------|
++ | Persistência | Apenas na aba atual | Entre abas e fechamentos |
++ | Segurança | Mais seguro (limpa ao fechar) | Menos seguro (persiste) |
++ | XSS | Menor superfície de ataque | Maior risco |
++ | Uso recomendado | Dados de sessão | Preferências do usuário |
++ 
++ ### O que NÃO persistir:
++ - Tokens de acesso (gerenciados pelo Supabase)
++ - Dados sensíveis não necessários
++ - Estados de loading
++ 
++ ### O que persistir:
++ - &#96;user&#96; (id, email, name, role) - para evitar flash
++ - &#96;sessionCache.timestamp&#96; - para validar TTL
+  
+  
+```
+
+</details>
+
+</tool-use>
+
+---
+
+<think><details><summary>Thought Process</summary>
+Agora vou atualizar a seção de resultado esperado para refletir as mudanças com Zustand.</details></think>
+
+---
+
+<tool-use data-tool-type="write" data-tool-name="search_replace">
+
+<details><summary>Tool use: **code_edit** • Edit file: /Users/lucis/computacao/EJD-CARD-2025/plans/refact-data.md</summary>
+
+**Chunk 1**
+Lines added: 5, lines removed: 3
+
+```diff
+@@ -459,9 +459,11 @@
+  |---------|-------|--------|
+  | Chamadas &#96;user&#96; | 7 | 1-2 |
+- | Chamadas &#96;get-user-profile&#96; | 6 | 1 |
++ | Chamadas &#96;get-user-profile&#96; | 6 | 1 (ou 0 se cache válido) |
+  | Chamadas &#96;list-cards&#96; | 2 | 1 |
+  | Chamadas &#96;list-products&#96; | 2+ | 1 por categoria |
+- | Flash de login | Sim | Não |
+- | Tempo de carregamento inicial | ~3s+ | ~500ms |
++ | Flash de login | Sim | **Não** |
++ | Tempo de carregamento inicial | ~3s+ | **~200-500ms** |
++ | Persistência entre refreshes | Não | **Sim (sessionStorage)** |
++ | Estado previsível/debuggável | Não | **Sim (Zustand DevTools)** |
+  
+  ---
+```
+
+</details>
+
+</tool-use>
+
+---
+
+<think><details><summary>Thought Process</summary>
+Vou agora verificar se preciso atualizar a seção de riscos e mitigações e adicionar informação sobre DevTools do Zustand.</details></think>
+
+---
+
+<tool-use data-tool-type="write" data-tool-name="search_replace">
+
+<details><summary>Tool use: **code_edit** • Edit file: /Users/lucis/computacao/EJD-CARD-2025/plans/refact-data.md</summary>
+
+**Chunk 1**
+Lines added: 30, lines removed: 1
+
+```diff
+@@ -474,6 +474,35 @@
+  |-------|-----------|
+  | Cache desatualizado | TTL curto (10-30s) + invalidação em login/logout |
+- | Dados inconsistentes após mutations | &#96;queryClient.invalidateQueries()&#96; após mutations |
++ | Dados inconsistentes após mutations | &#96;queryClient.invalidateQueries()&#96; + &#96;store.invalidateSession()&#96; |
+  | Regressões | Testar fluxos de login/logout/refresh |
++ | sessionStorage cheio | Persistir apenas dados essenciais (user, timestamp) |
++ | User desatualizado após mudança de role | TTL de 30s + revalidação em rotas protegidas |
++ 
++ ---
++ 
++ ## 🛠️ Debug com Zustand DevTools
++ 
++ Para debugar o estado em desenvolvimento, adicione ao &#96;authStore.ts&#96;:
++ 
++ &#96;&#96;&#96;typescript
++ import { devtools } from &#39;zustand/middleware&#39;
++ 
++ export const useAuthStore = create&lt;AuthState&gt;()(
++   devtools(
++     persist(
++       (set, get) =&gt; ({
++         // ... estado
++       }),
++       { name: &#39;ejd-auth-storage&#39; }
++     ),
++     { name: &#39;AuthStore&#39; } // Nome no Redux DevTools
++   )
++ )
++ &#96;&#96;&#96;
++ 
++ Instale a extensão [Redux DevTools](https://chrome.google.com/webstore/detail/redux-devtools) no Chrome para visualizar:
++ - Estado atual
++ - Histórico de ações
++ - Time-travel debugging
+  
+  ---
+```
+
+</details>
+
+</tool-use>
+
+---
+
+<think><details><summary>Thought Process</summary>
+Pronto, o plano está atualizado com o Zustand. Vou informar o usuário que o plano foi atualizado.</details></think>
+
+---
+
+Pronto! Atualizei o plano em `plans/refact-data.md` com o uso do **Zustand**. 
+
+## Resumo das Adições:
+
+### Nova Fase 0: Store Zustand
+- Criar `src/stores/authStore.ts`
+- Estado centralizado para `user`, `isLoading`, `sessionCache`
+- Persistência em `sessionStorage` (mais seguro que localStorage)
+- Seletores para evitar re-renders
+
+### Benefícios do Zustand:
+| Benefício | Descrição |
+|-----------|-----------|
+| **Persistência** | User sobrevive ao refresh (elimina flash) |
+| **Acesso global** | Funciona fora de componentes React |
+| **DevTools** | Debug com Redux DevTools |
+| **Leve** | ~1KB, sem boilerplate |
+| **Seguro** | `sessionStorage` limpa ao fechar navegador |
+
+### Fluxo Melhorado:
+```
+Refresh → Zustand carrega do sessionStorage → Se tem user → Mostra app (sem flash!)
+                                            → Se não tem → auth.getSession() (1 chamada)
+```
+
+Quer que eu comece a implementação ou prefere revisar o plano primeiro?
+
+---
+
