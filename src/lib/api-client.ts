@@ -247,11 +247,20 @@ export const api = {
       body: data,
     }),
 
-  manageSapatinhoProducts: (data: any, method: 'POST' | 'PUT' | 'DELETE' = 'POST') =>
-    request<{ success: boolean; data: any }>('manage-sapatinho-products', {
+  manageSapatinhoProducts: (data: any, method: 'POST' | 'PUT' | 'DELETE' = 'POST') => {
+    // Para DELETE, a Edge Function espera o ID como query parameter
+    if (method === 'DELETE' && data?.id) {
+      return request<{ success: boolean; data: any }>('manage-sapatinho-products', {
+        method,
+        query: { id: data.id },
+      })
+    }
+    // Para POST e PUT, enviar no body
+    return request<{ success: boolean; data: any }>('manage-sapatinho-products', {
       method,
       body: data,
-    }),
+    })
+  },
     
   createSapatinhoOrder: (data: any) =>
     request<{ success: boolean; data: any }>('sapatinho-order-', {
