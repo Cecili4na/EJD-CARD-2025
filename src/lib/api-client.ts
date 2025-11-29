@@ -24,9 +24,20 @@ if (isDev) {
 
 /**
  * Obter token de autenticação
+ * Agora usa cache do Zustand store para evitar chamadas redundantes
  */
 async function getAuthToken(): Promise<string | null> {
   try {
+    const { useAuthStore } = await import('../stores/authStore')
+    const store = useAuthStore.getState()
+    
+    // Tentar pegar do cache primeiro
+    const cachedSession = store.getCachedSession()
+    if (cachedSession?.session?.access_token) {
+      return cachedSession.session.access_token
+    }
+    
+    // Se não tiver cache válido, buscar sessão (que já vai atualizar o cache)
     const { auth } = await import('./auth-client')
     const { data: { session } } = await auth.getSession()
     return session?.access_token || null
