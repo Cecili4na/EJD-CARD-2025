@@ -229,7 +229,7 @@ export const api = {
 
   // Transactions
   listTransactions: (cardId?: string) =>
-    request<{ success: boolean; data: any[] }>('list-transactions', {
+    request<{ success: boolean; data: any[]; error?: string }>('list-transactions', {
       method: 'GET',
       query: cardId ? { cardId } : undefined,
     }),
