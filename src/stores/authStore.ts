@@ -85,6 +85,17 @@ type AuthStore = AuthState & AuthActions
 const SESSION_CACHE_TTL = 10000  // 10 segundos
 const PROFILE_CACHE_TTL = 60000 // 60 segundos (aumentado para reduzir chamadas)
 
+// Storage seguro para SSR (sessionStorage só existe no browser)
+const isBrowser = typeof window !== 'undefined' && typeof window.sessionStorage !== 'undefined'
+const memoryStorage = (() => {
+  let store: Record<string, string> = {}
+  return {
+    getItem: (name: string) => store[name] ?? null,
+    setItem: (name: string, value: string) => { store[name] = value },
+    removeItem: (name: string) => { delete store[name] },
+  }
+})()
+
 // ============================================
 // Store
 // ============================================
