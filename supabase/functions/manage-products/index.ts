@@ -101,7 +101,7 @@ const getUserRole = async (userId: string): Promise<UserRole> => {
   
   if (!supabaseUrl || !supabaseServiceKey) {
     console.error('Missing Supabase credentials')
-    return 'servico'
+    return 'encontrista'
   }
 
   const supabase = createClient(supabaseUrl, supabaseServiceKey)
@@ -112,7 +112,7 @@ const getUserRole = async (userId: string): Promise<UserRole> => {
     .eq('id', userId)
     .single()
 
-  return (appUser?.role as UserRole) || 'servico'
+  return (appUser?.role as UserRole) || 'encontrista'
 }
 
 // Permissões simplificadas - apenas o que precisamos para produtos

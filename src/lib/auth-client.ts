@@ -3,9 +3,12 @@
  * 
  * Apenas para autenticação (login/logout/session)
  * NÃO expõe cliente Supabase para queries de dados
+ * 
+ * ✅ Integrado com Zustand para cache de sessão
  */
 
 import { createClient } from '@supabase/supabase-js'
+import { getAuthStore } from '../stores/authStore'
 
 // Variáveis privadas - não exportadas
 const isDev = import.meta.env.DEV
@@ -48,9 +51,38 @@ function getAuthClient() {
 
 // API pública apenas para autenticação
 export const auth = {
+  /**
+   * getSession com cache Zustand
+   * Evita múltiplas chamadas simultâneas
+   */
   getSession: async () => {
+    const store = getAuthStore()
     const client = getAuthClient()
-    return client.auth.getSession()
+    
+    // 1. Verificar cache no Zustand
+    const cachedSession = store.getCachedSession()
+    if (cachedSession) {
+      return { data: { session: cachedSession.session }, error: null }
+    }
+    
+    // 2. Verificar se já existe requisição pendente (deduplicação)
+    const pendingRequest = store.getPendingSessionRequest()
+    if (pendingRequest) {
+      return pendingRequest
+    }
+    
+    // 3. Fazer nova requisição e cachear
+    const promise = client.auth.getSession().then((result: any) => {
+      store.setCachedSession(result.data.session)
+      store.setPendingSessionRequest(null)
+      return result
+    }).catch((error: any) => {
+      store.setPendingSessionRequest(null)
+      throw error
+    })
+    
+    store.setPendingSessionRequest(promise)
+    return promise
   },
   
   getUser: async () => {
@@ -59,7 +91,13 @@ export const auth = {
   },
   
   signInWithPassword: async (credentials: { email: string; password: string }) => {
+    const store = getAuthStore()
     const client = getAuthClient()
+    
+    // Invalidar caches antes de login
+    store.invalidateSession()
+    store.invalidateProfile()
+    
     return client.auth.signInWithPassword(credentials)
   },
   
@@ -69,7 +107,13 @@ export const auth = {
   },
   
   signInWithGoogle: async () => {
+    const store = getAuthStore()
     const client = getAuthClient()
+    
+    // Invalidar caches antes de login
+    store.invalidateSession()
+    store.invalidateProfile()
+    
     // Em produção, sempre redireciona para o domínio principal
     const redirectUrl = isDev 
       ? window.location.origin 
@@ -83,7 +127,12 @@ export const auth = {
   },
   
   signOut: async () => {
+    const store = getAuthStore()
     const client = getAuthClient()
+    
+    // Reset completo do store
+    store.reset()
+    
     return client.auth.signOut()
   },
   
@@ -98,4 +147,3 @@ export const isSupabaseConfigured = () => {
            supabaseUrl !== 'https://placeholder.supabase.co' && 
            supabaseAnonKey !== 'placeholder-key')
 }
-

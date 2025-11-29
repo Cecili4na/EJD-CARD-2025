@@ -93,7 +93,7 @@ Deno.serve(async (req: Request) => {
       .eq('id', user.id)
       .single()
 
-    const userRole = (appUser?.role as string) || 'servico'
+    const userRole = (appUser?.role as string) || 'encontrista'
     if (userRole !== 'admin' && userRole !== 'comunicacao') {
       console.error(`[${new Date().toISOString()}] Acesso negado:`, {
         userId: user.id,

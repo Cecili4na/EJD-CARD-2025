@@ -100,7 +100,7 @@ Deno.serve(async (req: Request) => {
       .eq('id', user.id)
       .single();
 
-    const userRole = (appUser?.role as string) || 'servico';
+    const userRole = (appUser?.role as string) || 'encontrista';
 
     // Encontrista não pode fazer vendas
     if (userRole === 'encontrista') {

@@ -25,6 +25,10 @@ export function useCards() {
       }
       return Array.isArray(response.data) ? response.data : [response.data].filter(Boolean)
     },
+    // ✅ Otimização: Cache de 2 minutos para evitar chamadas desnecessárias
+    staleTime: 1000 * 60 * 2,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
   })
 }
 
@@ -39,6 +43,10 @@ export function useCard(cardNumber: string, enabled = true) {
       return response.data || null
     },
     enabled: enabled && !!cardNumber && cardNumber.length >= 3,
+    // ✅ Otimização: Cache de 1 minuto (cartões podem mudar com operações)
+    staleTime: 1000 * 60 * 1,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
   })
 }
 
@@ -64,8 +72,10 @@ export function useCardByUserId(userId: string, enabled = true) {
     enabled: enabled && !!userId,
     retry: false, // Não tentar novamente se falhar
     throwOnError: false, // Não lançar erro, apenas retornar null
-    refetchOnMount: true, // Refetch quando o componente montar
-    refetchOnWindowFocus: true, // Refetch quando a janela ganhar foco
+    // ✅ Otimização: Cache de 2 minutos para evitar chamadas desnecessárias
+    staleTime: 1000 * 60 * 2, // 2 minutos - dados considerados frescos
+    refetchOnMount: false,    // Não refaz se cache válido
+    refetchOnWindowFocus: false, // Não refaz ao focar na janela
   })
 }
 

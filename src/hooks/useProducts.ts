@@ -20,7 +20,10 @@ export function useProducts(category?: ProductCategory) {
       }
       return response.data || []
     },
-    refetchOnMount: 'always', // Sempre buscar dados frescos quando o componente for montado
+    // ✅ Otimização: Cache de 2 minutos para evitar chamadas desnecessárias
+    staleTime: 1000 * 60 * 2, // 2 minutos - dados considerados frescos
+    refetchOnMount: false,    // Não refaz se cache válido
+    refetchOnWindowFocus: false, // Não refaz ao focar na janela
   })
 }
 
