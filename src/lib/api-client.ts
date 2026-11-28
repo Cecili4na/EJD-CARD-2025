@@ -295,7 +295,7 @@ export const api = {
     }),
 
   // PIX Payment Status
-  createPixPayment: (input: { amount: number; cpfCnpj: string; idempotencyKey: string }) =>
+  createPixPayment: (input: { amount: number; cpfCnpj?: string; idempotencyKey: string }) =>
     request<{ success: boolean; data: { paymentId: string; pixCode: string; qrCodeUrl: string; amount: number; chargedAmount?: number }; error?: string }>('mercadopago-pix', { method: 'POST', body: input }),
   getPixPaymentStatus: (paymentId: string) =>
     request<{ success: boolean; error?: string; data: { id: string; status: string; amount: number; amount_charged?: number; pix_code?: string; qr_code_url?: string; confirmed_at?: string } }>('get-pix-status', {

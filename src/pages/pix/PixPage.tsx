@@ -64,7 +64,7 @@ export default function PixPage() {
   }, [paymentId, queryClient])
 
   const generate = async () => {
-    if (submitting.current || !user || !validAmount || !isValidCpfCnpj(cpfCnpj).valid) return
+    if (submitting.current || !user || !validAmount || (cpfCnpj && !isValidCpfCnpj(cpfCnpj).valid)) return
     submitting.current = true
     setLoading(true)
     setError('')
@@ -100,7 +100,7 @@ export default function PixPage() {
         <div><p className="font-semibold mb-2">Quanto deseja recarregar?</p>
           <CurrencyInput value={amount} onChange={setAmount} max={99999999.99} aria-label="Valor da recarga" />
           <p className="text-xs text-ferro-600 mt-1">Escolha qualquer valor a partir de R$ 0,01.</p></div>
-        <div><p className="font-semibold mb-2">CPF/CNPJ do pagador</p>
+        <div><p className="font-semibold mb-2">CPF/CNPJ do pagador (opcional)</p>
           <CpfCnpjInput value={cpfCnpj} onChange={setCpfCnpj} aria-label="CPF ou CNPJ do pagador" />
           {cpfCnpj && !isValidCpfCnpj(cpfCnpj).valid && <p className="text-sm text-vagao-700 mt-1">Informe um CPF ou CNPJ válido.</p>}
           <p className="text-xs text-ferro-600 mt-1">Depois de gerar o Pix, o documento fica salvo neste aparelho para a próxima recarga.</p></div>
@@ -109,7 +109,7 @@ export default function PixPage() {
           <div className="flex justify-between text-sm"><span>Taxa de serviço (1%)</span><span>{money(serviceFee)}</span></div>
           <div className="flex justify-between border-t border-ferro-200 pt-2"><span>Total a pagar</span><strong>{money(chargedAmount)}</strong></div>
         </div>}
-        <Button className="w-full" disabled={!user || !validAmount || !isValidCpfCnpj(cpfCnpj).valid} onClick={generate}>Gerar Pix{validAmount ? ` de ${money(chargedAmount)}` : ''}</Button>
+        <Button className="w-full" disabled={!user || !validAmount || (!!cpfCnpj && !isValidCpfCnpj(cpfCnpj).valid)} onClick={generate}>Gerar Pix{validAmount ? ` de ${money(chargedAmount)}` : ''}</Button>
       </> : status === 'confirmed' ? <div className="text-center space-y-4" role="status"><h2 className="text-xl font-display text-green-800">Pagamento confirmado!</h2><p>Seu saldo foi atualizado.</p>{payment && <strong className="block text-3xl">+ {money(payment.amount)}</strong>}</div>
         : terminal ? <div role="status" className="text-center"><h2 className="font-display text-xl">{status === 'expired' ? 'Pix expirado' : 'Pagamento não concluído'}</h2><p className="my-3">Nenhum crédito foi adicionado.</p><Button onClick={() => navigate({ to: '/pix/$paymentId', params: { paymentId: 'new' } })}>Gerar outro Pix</Button></div>
         : payment ? <>
