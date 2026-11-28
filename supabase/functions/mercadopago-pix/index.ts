@@ -19,9 +19,9 @@ Deno.serve(async (req) => {
     const key = body.idempotencyKey
     if (typeof amount !== 'number' || !Number.isFinite(amount) || amount < 0.01 || amount > 99999999.99 || !Number.isSafeInteger(Math.round(amount * 100)) ||
         Math.abs(amount * 100 - Math.round(amount * 100)) > 0.000001 ||
-        !/^(\d{11}|\d{14})$/.test(document) || typeof key !== 'string' ||
+        (document !== '' && !/^(\d{11}|\d{14})$/.test(document)) || typeof key !== 'string' ||
         !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(key)) {
-      return reply({ success: false, error: 'Informe valor a partir de R$ 0,01, CPF/CNPJ e identificador válidos.' }, 400)
+      return reply({ success: false, error: 'Informe valor a partir de R$ 0,01 e dados válidos.' }, 400)
     }
     const db = createSupabaseClient()
     const { serviceFee, chargedAmount } = pixPricing(amount)
@@ -46,10 +46,10 @@ Deno.serve(async (req) => {
       const payment = await mercadoPago('/payments', {
         method: 'POST', headers: { 'X-Idempotency-Key': key },
         body: JSON.stringify({
-          transaction_amount: Number(local.webhook_data?.amount_charged ?? local.amount), payment_method_id: 'pix', description: 'Recarga de saldo EJD',
+          transaction_amount: Number(local.webhook_data?.amount_charged ?? local.amount), payment_method_id: 'pix', description: `Recarga no EJD Card - ${account.name?.trim() || account.email}`,
           external_reference: key, metadata: { user_id: user.id },
           notification_url: `${Deno.env.get('SUPABASE_URL')}/functions/v1/mercadopago-webhook`,
-          payer: { email: account.email, identification: { type: document.length === 11 ? 'CPF' : 'CNPJ', number: document } },
+          payer: { email: account.email, ...(document ? { identification: { type: document.length === 11 ? 'CPF' : 'CNPJ', number: document } } : {}) },
         }),
       })
       const qr = payment.point_of_interaction?.transaction_data
