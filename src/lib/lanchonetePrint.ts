@@ -1,4 +1,5 @@
 import type { LanchoneteOrder } from './api-client'
+import { formatStoredPhone } from './phoneMask'
 
 /** Prepara a janela durante o clique para evitar o bloqueio de pop-ups. */
 export function openOrderPrintWindow(): Window | null {
@@ -22,6 +23,7 @@ export function printLanchoneteOrder(printWindow: Window, order: LanchoneteOrder
   }
   add('h1', `PEDIDO Nº ${order.saleNumber}`)
   add('p', `Cliente: ${order.customerName || 'Não informado'}`)
+  add('p', `WhatsApp: ${formatStoredPhone(order.customerWhatsapp)}`)
   add('p', `Pedido em: ${new Date(order.createdAt).toLocaleString('pt-BR')}`)
   const items = add('ul', '')
   order.items.forEach(item => add('li', `${item.quantity} x ${item.productName}`, items))

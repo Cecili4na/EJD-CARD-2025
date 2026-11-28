@@ -432,6 +432,7 @@ export interface LanchoneteOrder {
   statusUpdatedAt: string | null
   deliveredAt: string | null
   customerName?: string
+  customerWhatsapp?: string | null
   items: Array<{ productId: string; productName: string; quantity: number; price: number }>
 }
 

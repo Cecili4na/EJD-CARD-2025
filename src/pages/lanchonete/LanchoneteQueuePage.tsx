@@ -5,6 +5,7 @@ import { useLanchoneteQueue, useSelfOrderEnabled, useUpdateLanchoneteOrder } fro
 import type { LanchoneteOrder } from '../../lib/api-client'
 import { getOrderStatusClass, getOrderStatusLabel } from '../../lib/orderStatus'
 import { openOrderPrintWindow, printLanchoneteOrder } from '../../lib/lanchonetePrint'
+import { formatStoredPhone } from '../../lib/phoneMask'
 
 type QueueTab = 'pending' | 'preparing' | 'ready' | 'delivered' | 'cancelled'
 type OrderAction = 'preparing' | 'ready' | 'delivered' | 'cancel'
@@ -177,6 +178,7 @@ const LanchoneteQueuePage: React.FC = () => {
                   <div className="min-w-0">
                     <p className="font-ticket text-3xl font-bold text-ferro-900 leading-none">Nº {order.saleNumber}</p>
                     <p className="mt-1 font-semibold text-ferro-900 truncate">{order.customerName}</p>
+                    <p className="mt-1 text-sm text-ferro-700">WhatsApp: {formatStoredPhone(order.customerWhatsapp)}</p>
                   </div>
                   <div className="text-right shrink-0">
                     <span className={`carimbo text-[11px] ${getOrderStatusClass(order.status)}`}>{getOrderStatusLabel(order.status)}</span>

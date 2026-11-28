@@ -41,6 +41,15 @@ export function formatBrazilPhone(value: string) {
   return `(${digits.slice(0, 2)}) ${digits.slice(2, split)}-${digits.slice(split)}`
 }
 
+export function formatStoredPhone(value: string | null | undefined): string {
+  if (!value) return 'Não informado'
+  const digits = onlyDigits(value)
+  if (digits.startsWith(BRAZIL_DDI) && (digits.length === 12 || digits.length === 13)) {
+    return `+55 ${formatBrazilPhone(digits.slice(2))}`
+  }
+  return digits ? `+${digits}` : 'Não informado'
+}
+
 export const formatNational = (ddi: string, digits: string) =>
   ddi === BRAZIL_DDI ? formatBrazilPhone(digits) : onlyDigits(digits).slice(0, maxNationalLength(ddi))
 
