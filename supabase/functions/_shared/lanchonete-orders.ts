@@ -85,6 +85,7 @@ interface SaleRow {
 interface CustomerRow {
   name: string | null
   email: string | null
+  whatsapp?: string | null
 }
 
 export const SALE_SELECT = 'id, sale_number, total, status, created_at, status_updated_at, delivered_at, sale_items(product_id, product_name, quantity, price)'
@@ -101,6 +102,7 @@ export const mapOrder = (sale: SaleRow) => {
     statusUpdatedAt: sale.status_updated_at,
     deliveredAt: sale.delivered_at,
     customerName: customer ? (customer.name || customer.email || 'Sem nome') : undefined,
+    customerWhatsapp: customer?.whatsapp ?? null,
     items: (sale.sale_items || []).map((item) => ({
       productId: item.product_id,
       productName: item.product_name,

@@ -54,7 +54,7 @@ Deno.serve(async (req) => {
 
       let query = supabase
         .from('sales')
-        .select(`${SALE_SELECT}, user:app_users!sales_user_id_fkey(name, email)`)
+        .select(`${SALE_SELECT}, user:app_users!sales_user_id_fkey(name, email, whatsapp)`)
         .eq('category', 'lanchonete')
         .eq('origin', 'autoatendimento')
 
